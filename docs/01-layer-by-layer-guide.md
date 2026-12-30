@@ -49,16 +49,30 @@ A Kubernetes platform is only as strong as its weakest layer. Hardening pods whi
 ## Layer 2: Container Runtime (`containerd` / `CRI-O`)
 
 - **Standards**: **CIS Docker/Containerd Benchmark**, **DISA Container Platform SRG**, **FIPS 140-3**, **NIST SP 800-190**, MITRE ATT&CK (`T1611` Escape to Host).
-- **What to do**:
-  - Run **FIPS-compiled** `containerd` / `CRI-O` / `runc` binaries (built with Go FIPS / BoringCrypto).
-  - Configure `SystemdCgroup = true`, disable insecure HTTP registries, configure TLS registry mirrors with custom CAs for air-gapped environments.
-  - Enable default `seccomp` profile (`RuntimeDefault`) and AppArmor/SELinux container labeling (`enable_selinux = true`).
-  - Restrict socket permissions (`/run/containerd/containerd.sock` -> `0660 root:root`).
-  - Enable **Kubernetes User Namespaces** (`hostUsers: false`, GA/Beta in modern K8s) for untrusted pods so UID 0 in the container maps to an unprivileged host UID.
-  - For untrusted multi-tenant code or **code-executing AI agents**, configure a sandboxed `RuntimeClass` using **gVisor (`runsc`)** or **Kata Containers** (microVM isolation).
+- **What to do (Why each setting matters & how to configure it)**:
+  - **Run FIPS-compiled `containerd` / `CRI-O` / `runc` binaries**:
+    - *Why*: `containerd` and `CRI-O` are written in Go, which uses its own static TLS/crypto stack instead of the host's OpenSSL by default. Because the runtime pulls container images over HTTPS and verifies SHA-256 layer digests, running a stock upstream Go binary breaks your FIPS 140-3 cryptographic boundary even on a FIPS-enabled Linux node.
+    - *How*: Install vendor FIPS-compiled runtime packages (RHEL, Ubuntu Pro, RKE2, OpenShift) built with Go FIPS (`GOFIPS140` / BoringCrypto / Red Hat OpenSSL).
+  - **Set `SystemdCgroup = true`**:
+    - *Why*: Linux uses **cgroups** to enforce CPU, memory, and PID limits. On modern `systemd`-based Linux distros (RHEL 9, Ubuntu 22.04/24.04), `systemd` is the OS cgroup manager. If `kubelet` uses `systemd` while `containerd` defaults to `cgroupfs`, two cgroup managers fight over the same containers — causing unstable OOM kills, resource-limit bypasses, and CIS/STIG failures.
+    - *How*: Set `SystemdCgroup = true` under `[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]` in `/etc/containerd/config.toml` and `cgroupDriver: systemd` in `KubeletConfiguration`.
+  - **Enable default `seccomp` (`RuntimeDefault`) & MAC labeling (`SELinux` / `AppArmor`)**:
+    - *Why*: Containers share the host Linux kernel (~300+ syscalls). Most apps never need dangerous syscalls like `reboot`, `mount`, `kexec_load`, `bpf`, or `ptrace`, which attackers rely on for container escapes (`T1611`). `RuntimeDefault` blocks ~40+ risky syscalls automatically at the kernel boundary with near-zero app impact.
+    - *How*: Enable `seccompDefault: true` in `KubeletConfiguration`, `enable_selinux = true` in `containerd` (RHEL), and enforce Pod Security Admission (`restricted`).
+  - **Restrict CRI socket permissions (`/run/containerd/containerd.sock` -> `0660 root:root`)**:
+    - *Why*: The CRI Unix socket is the **"master remote control"** for the node's containers. Any non-root user or pod that can write to `/run/containerd/containerd.sock` can spawn a privileged container mounting `/` and instantly gain **`root` on the host**, completely bypassing Kubernetes RBAC and admission policies.
+    - *How*: Set `[grpc] uid = 0` and `gid = 0` in `/etc/containerd/config.toml`, enforce `0660`, and block `hostPath` mounts of `/run/containerd` via PSA `restricted`.
+  - **Disable insecure HTTP registries & pin TLS CAs**:
+    - *Why*: Prevents MITM tampering during image pulls and enforces private/air-gapped registry trust.
+    - *How*: Configure TLS registry mirrors with custom CAs under `/etc/containerd/certs.d`.
+  - **Enable Kubernetes User Namespaces (`hostUsers: false`)**:
+    - *Why*: Maps UID `0` inside the container to an unprivileged high UID on the host, blunting container-escape bugs even if a process runs as root inside the container.
+  - **Sandbox untrusted pods with `gVisor` (`runsc`) or `Kata Containers` (`RuntimeClass`)**:
+    - *Why*: For untrusted multi-tenant workloads or code-executing AI agents, even `seccomp` still shares the host kernel. `gVisor` intercepts syscalls in a user-space kernel and `Kata` wraps each pod in a lightweight microVM.
 - **How to verify**:
   ```bash
   ./bin/fips-inspector binary /usr/bin/containerd
+  go version -m /usr/bin/containerd | grep -iE 'fips|boring'
   stat -c "%a %U:%G" /run/containerd/containerd.sock
   kubectl get runtimeclasses
   ```
@@ -106,8 +120,8 @@ A Kubernetes platform is only as strong as its weakest layer. Hardening pods whi
   - `authentication.anonymous.enabled: false`
   - `authentication.webhook.enabled: true`
   - `authorization.mode: Webhook`
-  - `readOnlyPort: 0` (disable unauthenticated port 10255)
-  - `protectKernelDefaults: true`
+  - `readOnlyPort: 0` *(disable unauthenticated port `10255`, which otherwise leaks every pod spec, IP, and environment variable on the node)*
+  - `protectKernelDefaults: true` *(forces `kubelet` to refuse starting if the host OS kernel `sysctl` hardening drifts from expected defaults)*
   - `streamingConnectionIdleTimeout: 5m`
   - `makeIPTablesUtilChains: true`
   - `rotateCertificates: true` & `serverTLSBootstrap: true`
