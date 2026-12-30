@@ -32,3 +32,11 @@ bash labs/01-fips-go-and-openssl/run-docker-labs.sh
    - `openssl list -providers` shows `fips` active.
    - `echo hello | openssl md5` **FAILS** (disallowed by FIPS!).
    - `echo hello | openssl sha256` **SUCCEEDS** (FIPS-approved!).
+
+---
+
+## Official Public OSS Documentation & References
+- **Go Native FIPS 140-3 Cryptography**: [https://go.dev/doc/security/fips140](https://go.dev/doc/security/fips140) · [Go Official Blog on FIPS 140-3](https://go.dev/blog/fips140)
+- **Go Post-Quantum `crypto/mlkem` (FIPS 203)**: [https://pkg.go.dev/crypto/mlkem](https://pkg.go.dev/crypto/mlkem)
+- **OpenSSL 3 FIPS Module Guide**: [https://docs.openssl.org/master/man7/fips_module/](https://docs.openssl.org/master/man7/fips_module/)
+- **NIST CMVP (Validated FIPS Modules)**: [https://csrc.nist.gov/projects/cryptographic-module-validation-program](https://csrc.nist.gov/projects/cryptographic-module-validation-program)

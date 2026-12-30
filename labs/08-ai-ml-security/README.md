@@ -28,3 +28,12 @@ Verify zero `HIGH`/`CRITICAL` misconfigurations with Trivy:
 ```bash
 trivy config --severity HIGH,CRITICAL labs/08-ai-ml-security/manifests/
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **Hugging Face SafeTensors Documentation**: [https://huggingface.co/docs/safetensors/index](https://huggingface.co/docs/safetensors/index) — Why pure-data tensor storage prevents Pickle arbitrary code execution.
+- **Protect AI `modelscan`**: [https://github.com/protectai/modelscan](https://github.com/protectai/modelscan) — Open-source scanner for malicious ML model serialization payloads.
+- **gVisor Kubernetes Quick Start (`RuntimeClass`)**: [https://gvisor.dev/docs/user_guide/quick_start/kubernetes/](https://gvisor.dev/docs/user_guide/quick_start/kubernetes/) · [Kubernetes RuntimeClass Docs](https://kubernetes.io/docs/concepts/containers/runtime-class/)
+- **Kubernetes ResourceQuotas** & **NetworkPolicies**: [https://kubernetes.io/docs/concepts/policy/resource-quotas/](https://kubernetes.io/docs/concepts/policy/resource-quotas/) · [https://kubernetes.io/docs/concepts/services-networking/network-policies/](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- **MITRE ATLAS** & **OWASP Top 10 for LLM / Agentic AI**: [https://atlas.mitre.org/](https://atlas.mitre.org/) · [https://genai.owasp.org/](https://genai.owasp.org/)

@@ -65,3 +65,12 @@ make scan-cluster
 ```bash
 make lab-kind-delete
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **Kubernetes Encrypting Confidential Data at Rest (`etcd`)**: [https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)
+- **Kubernetes KMS v2 Provider**: [https://kubernetes.io/docs/tasks/administer-cluster/kms-provider/](https://kubernetes.io/docs/tasks/administer-cluster/kms-provider/)
+- **Kubernetes Auditing (`AuditPolicy`)**: [https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/)
+- **Kind Cluster Configuration**: [https://kind.sigs.k8s.io/docs/user/configuration/](https://kind.sigs.k8s.io/docs/user/configuration/)
+- **Aqua `kube-bench` (CIS Kubernetes)** & **Kubescape (NSA/CISA & MITRE)**: [https://github.com/aquasecurity/kube-bench](https://github.com/aquasecurity/kube-bench) · [https://kubescape.io/docs/](https://kubescape.io/docs/)

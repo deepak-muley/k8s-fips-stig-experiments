@@ -47,3 +47,10 @@ kubectl exec falco-test -- sh -c "ls /var/run/secrets/kubernetes.io/serviceaccou
 # Observe the MITRE T1609 (shell) & T1552.007 (SA token) alerts in Falco/Tetragon logs!
 kubectl delete pod falco-test
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **Falco Official Documentation (Custom Rules & Modern eBPF Driver)**: [https://falco.org/docs/](https://falco.org/docs/)
+- **Cilium Tetragon Documentation (`TracingPolicy` & In-Kernel Enforcement)**: [https://tetragon.io/docs/](https://tetragon.io/docs/)
+- **MITRE ATT&CK Containers Matrix**: [https://attack.mitre.org/matrices/enterprise/containers/](https://attack.mitre.org/matrices/enterprise/containers/)

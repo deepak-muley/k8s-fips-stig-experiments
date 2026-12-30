@@ -10,3 +10,12 @@ This lab walks through the complete **SLSA / NIST SSDF / EO 14028 / DoD Iron Ban
 ```bash
 make lab-supply-chain
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **Google Distroless Container Images**: [https://github.com/GoogleContainerTools/distroless](https://github.com/GoogleContainerTools/distroless)
+- **Anchore Syft (SBOM Generation)**: [https://github.com/anchore/syft](https://github.com/anchore/syft)
+- **Aqua Trivy (Vulnerability & Config Scanner)**: [https://trivy.dev/](https://trivy.dev/)
+- **Sigstore Cosign (Container & Artifact Signing)**: [https://docs.sigstore.dev/](https://docs.sigstore.dev/)
+- **SLSA Supply Chain Framework**: [https://slsa.dev/](https://slsa.dev/) · **Go Native FIPS 140-3**: [https://go.dev/doc/security/fips140](https://go.dev/doc/security/fips140)

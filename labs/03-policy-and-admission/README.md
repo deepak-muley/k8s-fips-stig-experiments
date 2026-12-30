@@ -29,3 +29,12 @@ kubectl -n secure-apps get pods
 trivy config --severity HIGH,CRITICAL labs/03-policy-and-admission/workloads/bad-pod.yaml
 trivy config --severity HIGH,CRITICAL labs/03-policy-and-admission/workloads/good-pod.yaml
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **Kubernetes Pod Security Admission (PSA)**: [https://kubernetes.io/docs/concepts/security/pod-security-admission/](https://kubernetes.io/docs/concepts/security/pod-security-admission/) — How namespace labels (`enforce`, `audit`, `warn`) work in depth.
+- **Kubernetes Pod Security Standards (`privileged`, `baseline`, `restricted`)**: [https://kubernetes.io/docs/concepts/security/pod-security-standards/](https://kubernetes.io/docs/concepts/security/pod-security-standards/) — Exact fields enforced by each profile.
+- **Kubernetes `ValidatingAdmissionPolicy` (Native CEL)**: [https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) — Writing GA CEL expressions without external webhooks.
+- **Kubernetes Security Contexts**: [https://kubernetes.io/docs/tasks/configure-pod-container/security-context/](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) — `runAsNonRoot`, `readOnlyRootFilesystem`, capabilities, and `seccompProfile`.
+- **Kyverno Policy Engine**: [https://kyverno.io/docs/](https://kyverno.io/docs/) · **Sigstore Cosign**: [https://docs.sigstore.dev/](https://docs.sigstore.dev/) · **Trivy**: [https://trivy.dev/](https://trivy.dev/)

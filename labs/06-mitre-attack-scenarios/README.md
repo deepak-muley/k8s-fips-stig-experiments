@@ -27,3 +27,11 @@ kubescape scan framework mitre labs/06-mitre-attack-scenarios/manifests/insecure
 trivy config --severity HIGH,CRITICAL labs/06-mitre-attack-scenarios/manifests/remediated/
 kubescape scan framework mitre labs/06-mitre-attack-scenarios/manifests/remediated/
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **MITRE ATT&CK Containers Matrix**: [https://attack.mitre.org/matrices/enterprise/containers/](https://attack.mitre.org/matrices/enterprise/containers/)
+- **Kubernetes RBAC Authorization**: [https://kubernetes.io/docs/reference/access-authn-authz/rbac/](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
+- **Kubernetes Configure a Security Context**: [https://kubernetes.io/docs/tasks/configure-pod-container/security-context/](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
+- **Trivy Misconfiguration Docs** & **Kubescape Docs**: [https://trivy.dev/](https://trivy.dev/) · [https://kubescape.io/docs/](https://kubescape.io/docs/)

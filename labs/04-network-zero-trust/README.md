@@ -17,3 +17,11 @@ By default, Kubernetes allows **every pod in every namespace to talk to every ot
 ```bash
 bash labs/04-network-zero-trust/test-connectivity.sh
 ```
+
+---
+
+## Official Public OSS Documentation & References
+- **Kubernetes Network Policies**: [https://kubernetes.io/docs/concepts/services-networking/network-policies/](https://kubernetes.io/docs/concepts/services-networking/network-policies/) — In-depth explanation of default-deny ingress/egress, `podSelector`, `namespaceSelector`, and `ipBlock`.
+- **Cilium IPSec Transparent Encryption (FIPS)**: [https://docs.cilium.io/en/stable/security/network/encryption-ipsec/](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/)
+- **SPIFFE / SPIRE Workload Identity**: [https://spiffe.io/docs/latest/spiffe-about/overview/](https://spiffe.io/docs/latest/spiffe-about/overview/)
+- **NIST SP 800-207 (Zero Trust Architecture)**: [https://csrc.nist.gov/publications/detail/sp/800-207/final](https://csrc.nist.gov/publications/detail/sp/800-207/final)
