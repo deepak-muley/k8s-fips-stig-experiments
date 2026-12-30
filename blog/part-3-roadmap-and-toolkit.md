@@ -77,6 +77,6 @@ modelscan -p ./models/
 ---
 
 ### Grab the TL;DR Checklist & Runnable Labs
-Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **15 deep-dive guides** (including Managed vs Self-Managed K8s FIPS comparisons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
+Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **16 deep-dive guides** (including Official Kubernetes Security Concepts, Managed vs Self-Managed K8s FIPS comparisons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
 
 👉 **GitHub Repository:** [https://github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)

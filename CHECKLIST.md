@@ -47,7 +47,8 @@ stat -c "%a %U:%G" /run/containerd/containerd.sock
 
 - [ ] `[P0]` Disable anonymous auth (`--anonymous-auth=false`), disable profiling (`--profiling=false`), and restrict API server exposure (private endpoint or strict firewall allowlist).
 - [ ] `[P0]` Enable Kubernetes Audit Logging (`--audit-policy-file`, `--audit-log-maxage=30`) and ship logs off-cluster.
-- [ ] `[P0]` Enforce RBAC least privilege; audit and remove unnecessary `cluster-admin` bindings and wildcard (`*`) verbs/resources.
+- [ ] `[P0]` Enforce RBAC least privilege; audit and remove unnecessary `cluster-admin`, wildcard (`*`) rules, and privilege-escalation verbs (`impersonate`, `bind`, `escalate`, `pods/exec`, `nodes/proxy`, `webhooks`, `CSR approval`).
+- [ ] `[P0]` Close API server bypass paths (firewall `etcd` `2379` strictly to API server, disable kubelet anonymous auth/`10255`, lock down `/etc/kubernetes/manifests` & CRI socket).
 - [ ] `[P1]` Enable `etcd` encryption at rest (`--encryption-provider-config`) using `aescbc`/`aesgcm` or **KMS v2** backed by an external KMS/HSM.
 - [ ] `[P1]` Enforce `NodeRestriction` and `AlwaysPullImages` (for multi-tenant clusters) admission plugins.
 - [ ] `[P1]` Enforce TLS 1.2/1.3 minimum (`--tls-min-version=VersionTLS12`) and FIPS/NIST SP 800-52 Rev 2 approved cipher suites on API server, controller-manager, scheduler, and `etcd`.
@@ -126,8 +127,8 @@ bash tools/scripts/check-supply-chain.sh <image-ref>
 ## Layer 8: Applications, Workloads & Secrets
 
 - [ ] `[P0]` Set hardened `securityContext` on every container: `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: ["ALL"]`, `seccompProfile.type: RuntimeDefault`.
-- [ ] `[P0]` Set `automountServiceAccountToken: false` on pods that do not call the Kubernetes API.
-- [ ] `[P0]` Never bake secrets into images, Git, or plain ConfigMaps; set CPU/memory `requests` and `limits`.
+- [ ] `[P0]` Set `automountServiceAccountToken: false` on pods that do not call the Kubernetes API, remove legacy static SA token Secrets, and use bound short-lived projected tokens (`TokenRequest`).
+- [ ] `[P0]` Never bake secrets into images, Git, or plain ConfigMaps; mount Secrets as read-only `tmpfs` volumes (not env vars), and set CPU/memory `requests`, `limits`, and per-namespace `ResourceQuota`/`LimitRange`.
 - [ ] `[P1]` Manage secrets via external secret manager (Vault / OpenBao / Cloud KMS + External Secrets Operator) with short-lived dynamic credentials.
 - [ ] `[P2]` Compile/run applications with FIPS 140-3 crypto modules (Go `GOFIPS140=v1.0.0` + `GODEBUG=fips140=only`, OpenSSL 3 FIPS provider, Java BCFIPS) and design data stores for GDPR/CRS retention, pseudonymization, and Right to Erasure.
 

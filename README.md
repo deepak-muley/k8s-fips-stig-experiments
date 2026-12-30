@@ -37,7 +37,7 @@ flowchart TB
 | Directory / File | What's Inside |
 | :--- | :--- |
 | [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
-| [`docs/`](docs/) | **15 deep-dive guides** covering every standard, certification, regulation, AI security, Post-Quantum Crypto (PQC), cloud/distro matrix, roadmap, tools & references |
+| [`docs/`](docs/) | **16 deep-dive guides** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), cloud/distro matrix, roadmap, tools & references |
 | [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
 | [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
 | [`labs/`](labs/) | **8 hands-on labs**: Go/OpenSSL FIPS, hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, MITRE ATT&CK, Falco/Tetragon runtime, and AI/ML security |
@@ -65,6 +65,7 @@ flowchart TB
 13. [`docs/12-references-and-learning-resources.md`](docs/12-references-and-learning-resources.md) — Curated official portals, engineering blogs, KubeCon talks/videos, books, and interactive playgrounds
 14. [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) — Managed vs self-managed K8s FIPS/STIG/FedRAMP responsibility matrix (EKS GovCloud, AKS Gov, GKE Assured Workloads, OpenShift, RKE2, CAPI/`kubeadm`)
 15. [`docs/14-post-quantum-cryptography-pqc.md`](docs/14-post-quantum-cryptography-pqc.md) — Post-Quantum Cryptography (**FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA, NSA CNSA 2.0, NIST IR 8547, CBOM**, Hybrid PQ TLS 1.3 & K8s migration roadmap)
+16. [`docs/15-k8s-official-security-concepts.md`](docs/15-k8s-official-security-concepts.md) — Official Kubernetes Security Concepts Companion (**4C's model, API server bypass risks, RBAC escalation footguns, Secrets `tmpfs` vs env vars, bound ServiceAccount tokens, Multi-Tenancy, PSP removal, Linux constraints & Windows nodes**)
 
 ---
 
