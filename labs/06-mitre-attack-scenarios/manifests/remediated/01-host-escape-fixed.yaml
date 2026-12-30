@@ -1,0 +1,54 @@
+# REMEDIATED — Mitigates MITRE ATT&CK T1611 (Escape to Host)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hardened-workload
+  namespace: demo-secure
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hardened-workload
+  template:
+    metadata:
+      labels:
+        app: hardened-workload
+    spec:
+      automountServiceAccountToken: false
+      hostPID: false
+      hostIPC: false
+      hostNetwork: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: cgr.dev/chainguard/static:latest@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: Always
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

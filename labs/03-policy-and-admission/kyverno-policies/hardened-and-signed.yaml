@@ -1,0 +1,74 @@
+# Production Kyverno ClusterPolicy: Enforce CIS 5.2 / NSA / STIG container hardening
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-hardened-security-context
+  annotations:
+    policies.kyverno.io/title: Require Hardened SecurityContext
+    policies.kyverno.io/category: Pod Security Standards (Restricted)
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Requires non-root execution, read-only root filesystem, dropped ALL capabilities,
+      no privilege escalation, and disabled ServiceAccount token automount.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-container-security-context
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaceSelector:
+                matchLabels:
+                  compliance.security/tier: high-assurance
+      validate:
+        message: >-
+          All containers must set runAsNonRoot=true, readOnlyRootFilesystem=true,
+          allowPrivilegeEscalation=false, and drop ALL capabilities.
+        pattern:
+          spec:
+            automountServiceAccountToken: false
+            securityContext:
+              runAsNonRoot: true
+              seccompProfile:
+                type: RuntimeDefault
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  capabilities:
+                    drop:
+                      - ALL
+---
+# Production Kyverno ClusterPolicy: Verify Cosign image signatures at admission (SLSA / EO 14028)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-cosign-image-signature
+  annotations:
+    policies.kyverno.io/title: Verify Image Signatures with Cosign
+    policies.kyverno.io/category: Software Supply Chain Security
+    policies.kyverno.io/severity: critical
+spec:
+  validationFailureAction: Enforce
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-signature
+      match:
+        any:
+          - resources:
+              kinds: ["Pod"]
+              namespaceSelector:
+                matchLabels:
+                  compliance.security/verify-signatures: "true"
+      verifyImages:
+        - imageReferences:
+            - "registry.internal.corp/*"
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      REPLACE_WITH_YOUR_COSIGN_PUBLIC_KEY
+                      -----END PUBLIC KEY-----

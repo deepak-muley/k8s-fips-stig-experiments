@@ -1,0 +1,45 @@
+# COMPLIANT HARDENED POD — Passes PSA 'restricted', CEL guardrails, Trivy, and Kubescape
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod-demo
+  namespace: secure-apps
+  labels:
+    app: good-pod-demo
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: cgr.dev/chainguard/nginx:latest-dev@sha256:0000000000000000000000000000000000000000000000000000000000000000
+      imagePullPolicy: Always
+      ports:
+        - containerPort: 8080
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 10001
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: "50m"
+          memory: "64Mi"
+        limits:
+          cpu: "200m"
+          memory: "128Mi"
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir:
+        sizeLimit: 16Mi

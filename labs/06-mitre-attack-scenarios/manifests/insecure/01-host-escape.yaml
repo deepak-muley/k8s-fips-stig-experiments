@@ -1,0 +1,33 @@
+# INSECURE EXAMPLE — MITRE ATT&CK T1611 (Escape to Host)
+# DO NOT DEPLOY TO PRODUCTION! Used solely for static scanner demonstrations.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insecure-escape-risk
+  namespace: demo-insecure
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: escape-risk
+  template:
+    metadata:
+      labels:
+        app: escape-risk
+    spec:
+      hostPID: true
+      hostNetwork: true
+      containers:
+        - name: app
+          image: alpine:latest
+          command: ["sleep", "3600"]
+          securityContext:
+            privileged: true
+            runAsUser: 0
+          volumeMounts:
+            - name: host-root
+              mountPath: /host
+      volumes:
+        - name: host-root
+          hostPath:
+            path: /

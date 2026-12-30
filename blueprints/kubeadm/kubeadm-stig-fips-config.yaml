@@ -1,0 +1,153 @@
+# Production kubeadm Configuration Hardened for DISA STIG, CIS Kubernetes, NSA/CISA & FIPS 140-3
+# Usage: kubeadm init --config kubeadm-stig-fips-config.yaml
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+nodeRegistration:
+  criSocket: unix:///run/containerd/containerd.sock
+  kubeletExtraArgs:
+    - name: protect-kernel-defaults
+      value: "true"
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: v1.32.0
+# Point to internal FIPS-compiled Kubernetes image repository in regulated/air-gapped environments
+imageRepository: registry.internal.corp/k8s-fips
+apiServer:
+  extraArgs:
+    # [CIS 1.2.1 | STIG V-242386] Disable anonymous API requests
+    - name: anonymous-auth
+      value: "false"
+    # [CIS 1.2.18 | STIG V-242393] Disable pprof debugging endpoint
+    - name: profiling
+      value: "false"
+    # [CIS 1.2.6-8 | STIG V-242387] Enforce Node & RBAC authorization
+    - name: authorization-mode
+      value: "Node,RBAC"
+    # [CIS 1.2.10-16 | STIG V-242409] Required security admission plugins
+    - name: enable-admission-plugins
+      value: "NodeRestriction,AlwaysPullImages"
+    # [CIS 1.2.29 | STIG V-242378 | NIST SP 800-52 Rev 2] Enforce TLS 1.2+ & FIPS-approved ciphers
+    - name: tls-min-version
+      value: "VersionTLS12"
+    - name: tls-cipher-suites
+      value: "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+    # [CIS 1.2.30 | STIG V-242415 | NIST SC-28] Encrypt etcd secrets at rest via KMS v2
+    - name: encryption-provider-config
+      value: "/etc/kubernetes/enc/encryption-config.yaml"
+    - name: encryption-provider-config-automatic-reload
+      value: "true"
+    # [CIS 1.2.22-25 | STIG V-242402 | NIST AU-2] API Audit Logging
+    - name: audit-policy-file
+      value: "/etc/kubernetes/audit/audit-policy.yaml"
+    - name: audit-log-path
+      value: "/var/log/kubernetes/audit/audit.log"
+    - name: audit-log-maxage
+      value: "30"
+    - name: audit-log-maxbackup
+      value: "10"
+    - name: audit-log-maxsize
+      value: "100"
+    # [CIS 1.2.26 | STIG V-242399] Limit request timeout & enforce SA lookup
+    - name: request-timeout
+      value: "60s"
+    - name: service-account-lookup
+      value: "true"
+    # [CIS 1.2.27] Verify kubelet TLS certificates
+    - name: kubelet-certificate-authority
+      value: "/etc/kubernetes/pki/ca.crt"
+  extraVolumes:
+    - name: audit-policy
+      hostPath: /etc/kubernetes/audit/audit-policy.yaml
+      mountPath: /etc/kubernetes/audit/audit-policy.yaml
+      readOnly: true
+      pathType: File
+    - name: audit-logs
+      hostPath: /var/log/kubernetes/audit
+      mountPath: /var/log/kubernetes/audit
+      readOnly: false
+      pathType: DirectoryOrCreate
+    - name: encryption-config
+      hostPath: /etc/kubernetes/enc/encryption-config.yaml
+      mountPath: /etc/kubernetes/enc/encryption-config.yaml
+      readOnly: true
+      pathType: File
+controllerManager:
+  extraArgs:
+    # [CIS 1.3.7] Bind only to loopback
+    - name: bind-address
+      value: "127.0.0.1"
+    # [CIS 1.3.2 | STIG V-242394] Disable profiling
+    - name: profiling
+      value: "false"
+    # [CIS 1.3.1] Garbage-collect terminated pods promptly
+    - name: terminated-pod-gc-threshold
+      value: "10"
+    # [CIS 1.3.3] Dedicated SA credentials per controller
+    - name: use-service-account-credentials
+      value: "true"
+    # [CIS 1.3.6] Auto-rotate kubelet serving certs
+    - name: feature-gates
+      value: "RotateKubeletServerCertificate=true"
+    - name: tls-min-version
+      value: "VersionTLS12"
+    - name: tls-cipher-suites
+      value: "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+scheduler:
+  extraArgs:
+    # [CIS 1.4.2] Bind only to loopback
+    - name: bind-address
+      value: "127.0.0.1"
+    # [CIS 1.4.1 | STIG V-242393] Disable profiling
+    - name: profiling
+      value: "false"
+    - name: tls-min-version
+      value: "VersionTLS12"
+    - name: tls-cipher-suites
+      value: "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+etcd:
+  local:
+    extraArgs:
+      # [CIS 2.1-2.6 | STIG V-242422] Mutual TLS with FIPS ciphers; no auto-TLS
+      - name: client-cert-auth
+        value: "true"
+      - name: peer-client-cert-auth
+        value: "true"
+      - name: auto-tls
+        value: "false"
+      - name: peer-auto-tls
+        value: "false"
+      - name: cipher-suites
+        value: "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+# [CIS 4.2.1 | STIG V-242391] Disable anonymous kubelet access
+authentication:
+  anonymous:
+    enabled: false
+  webhook:
+    enabled: true
+  x509:
+    clientCAFile: /etc/kubernetes/pki/ca.crt
+# [CIS 4.2.2 | STIG V-242392] Delegate authorization to API server
+authorization:
+  mode: Webhook
+# [CIS 4.2.4 | STIG V-242396] Disable unauthenticated read-only port 10255
+readOnlyPort: 0
+# [CIS 4.2.6] Protect hardened kernel sysctls
+protectKernelDefaults: true
+# [CIS 4.2.5] Close idle streaming connections
+streamingConnectionIdleTimeout: 5m
+# [CIS 4.2.11-12] Auto-rotate client & server kubelet certificates
+rotateCertificates: true
+serverTLSBootstrap: true
+# [CIS 4.2.13 | STIG V-242420] Enforce TLS 1.2+ & FIPS cipher suites
+tlsMinVersion: VersionTLS12
+tlsCipherSuites:
+  - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+  - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+  - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+  - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+# [STIG V-242434] Ensure events are not dropped under burst
+eventRecordQPS: 5

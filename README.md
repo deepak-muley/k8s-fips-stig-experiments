@@ -1,0 +1,112 @@
+# Kubernetes Security Standards, FIPS, STIG, AI Security & Compliance Experiments
+
+> A complete, hands-on public reference and lab repository for understanding, enabling, and verifying every major security standard, regulation, and certification required to run a high-security or federal-grade Kubernetes platform — from hardware and Linux OS through control plane, networking, supply chain, applications, and AI/GPU workloads.
+
+**Start here if you want the TL;DR:** [`CHECKLIST.md`](CHECKLIST.md) — a single-page prioritized platform & app checklist with verification commands.
+
+---
+
+## Architecture: 10-Layer Kubernetes & AI Security Model
+
+```mermaid
+flowchart TB
+    subgraph standards [Standards, Regulations & Certifications]
+        S1["Crypto: FIPS 140-2/3 CMVP, CNSA 2.0, NIST SP 800-52"]
+        S2["Hardening: DISA STIG, CIS Benchmarks, NSA/CISA, Iron Bank"]
+        S3["Threats: MITRE ATT&CK, MITRE ATLAS, OWASP K8s & LLM/Agentic"]
+        S4["Federal: NIST 800-53/190/204/207, FedRAMP, GovRAMP, DoD IL2-IL6, CMMC, CJIS, ITAR"]
+        S5["Global & Privacy: Common Criteria, GDPR, OECD CRS/FATCA, ISO 27001/27017/27701/42001, SOC 2, PCI-DSS, HIPAA, DORA, CRA, EU AI Act"]
+    end
+
+    subgraph layers [Platform Layers]
+        L0["L0-L1: Hardware, TPM, Confidential GPUs & Linux OS (FIPS, SELinux, STIG, auditd)"]
+        L2["L2: Container Runtime (containerd/CRI-O, seccomp, gVisor/Kata)"]
+        L3["L3-L4: Control Plane, etcd & Worker Kubelet (TLS, Encryption, Audit, RBAC)"]
+        L5["L5-L6: Networking, Zero Trust Mesh, Admission Policy & Runtime Detection"]
+        L7["L7-L8: Supply Chain (SBOM, ML-BOM, Cosign) & FIPS/AI Workloads"]
+        L9["L9: Observability, ConMon, SIEM & ATO/Audit Evidence"]
+    end
+
+    standards --> layers
+```
+
+---
+
+## Repository Map
+
+| Directory / File | What's Inside |
+| :--- | :--- |
+| [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
+| [`docs/`](docs/) | **13 deep-dive guides** covering every standard, certification, regulation, AI security, roadmap, tools & references |
+| [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
+| [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
+| [`labs/`](labs/) | **6 hands-on labs**: Go 1.24 & OpenSSL 3 FIPS, baseline vs hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, and MITRE ATT&CK scenarios |
+| [`blueprints/`](blueprints/) | Production hardening blueprints for **RHEL 9**, **Ubuntu Pro FIPS**, `containerd`, **`kubeadm`**, and **Cluster API (CAPI)** |
+| [`blog/`](blog/) | **Medium-ready blog posts** (1 unified overview article + a 3-part series with publishing notes) |
+| [`prompts/`](prompts/) | **Reusable AI maintenance prompt** ([`prompts/refresh-standards-and-labs.md`](prompts/refresh-standards-and-labs.md)) to keep all docs and labs current |
+
+---
+
+## Knowledge Base (`docs/`) — Recommended Reading Order
+
+1. [`docs/00-standards-landscape.md`](docs/00-standards-landscape.md) — Complete taxonomy of all federal, commercial, and AI security standards
+2. [`docs/01-layer-by-layer-guide.md`](docs/01-layer-by-layer-guide.md) — What to do, how to enable, and how to verify at each of the 10 layers
+3. [`docs/02-compliance-crosswalk.md`](docs/02-compliance-crosswalk.md) — Control mapping across DISA STIG, CIS, NSA/CISA, NIST 800-53, MITRE ATT&CK/ATLAS, GDPR, CRS, ISO, PCI-DSS, FedRAMP
+4. [`docs/03-fips-deep-dive.md`](docs/03-fips-deep-dive.md) — FIPS 140-2/140-3 end-to-end (Linux kernel, OpenSSL 3, Go 1.24 `GOFIPS140` vs `BoringCrypto`, TLS, etcd, macOS vs Linux nuances)
+5. [`docs/04-stig-cis-nsa-deep-dive.md`](docs/04-stig-cis-nsa-deep-dive.md) — DISA STIG (OS + K8s), CIS Benchmarks, NSA/CISA Hardening Guide, OpenSCAP, `kube-bench`, `kubescape`
+6. [`docs/05-mitre-attack-k8s.md`](docs/05-mitre-attack-k8s.md) — MITRE ATT&CK for Containers & Kubernetes (tactics, misconfigurations, detections, preventions)
+7. [`docs/06-supply-chain-and-zero-trust.md`](docs/06-supply-chain-and-zero-trust.md) — SLSA, SBOMs, Cosign, Iron Bank, and NIST SP 800-207 Zero Trust (mTLS, SPIFFE/SPIRE, NetworkPolicies)
+8. [`docs/07-audit-and-ato-readiness.md`](docs/07-audit-and-ato-readiness.md) — Federal RMF, ATO, SSP, STIG Checklists, OSCAL, POA&M, air-gap, and Continuous Monitoring
+9. [`docs/08-certifications-and-regulations.md`](docs/08-certifications-and-regulations.md) — Global certifications & regulations (**Common Criteria, FIPS CMVP, CNCF Conformance, FedRAMP, DoD IL2–6, CMMC, CJIS, ITAR, GDPR, OECD CRS & FATCA, ISO 27001/27017/27701/42001, SOC 2, PCI-DSS, HIPAA, EU AI Act, DORA, CRA, NIS2, BSI C5, SecNumCloud, IRAP**)
+10. [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](docs/09-security-roadmap-quick-wins-vs-long-term.md) — Short-Term Quick Wins (Days 1–14) vs Medium-Term (Weeks 3–12) vs Long-Term High-Assurance (Months 3–12+) for Platform & App teams
+11. [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md) — The standard open-source & enterprise tools you need to get there quickly
+12. [`docs/11-ai-ml-security-standards-and-k8s.md`](docs/11-ai-ml-security-standards-and-k8s.md) — Latest AI/ML, LLM & Agentic AI standards (NIST AI RMF/600-1/800-218A, ISO 42001, EU AI Act, MITRE ATLAS, OWASP LLM/Agentic Top 10, CSA AICM/MAESTRO) + GPU/K8s hardening
+13. [`docs/12-references-and-learning-resources.md`](docs/12-references-and-learning-resources.md) — Curated official portals, engineering blogs, KubeCon talks/videos, books, and interactive playgrounds
+
+---
+
+## 5-Minute Quick Start
+
+Check your local toolchain and run the Go 1.24 FIPS enforcement lab immediately (no cluster required):
+
+```bash
+# 1. Verify installed tools (go, docker, kind, kubectl, trivy, kubescape, kube-bench, syft, cosign)
+make doctor
+
+# 2. Build & run the custom Go 1.24 FIPS Inspector CLI (standard vs GOFIPS140=v1.0.0 vs GODEBUG=fips140=only)
+make test-fips-runtime
+
+# 3. Probe any TLS endpoint for FIPS 140-3 / NIST SP 800-52 Rev 2 compliance
+./bin/fips-inspector tls kubernetes.io:443
+
+# 4. Run Trivy static misconfiguration checks comparing insecure vs remediated K8s manifests
+make scan-manifests
+
+# 5. Inspect your local OS for FIPS & STIG posture (Linux host/container or macOS)
+make check-os
+```
+
+### Hands-On Labs
+
+| Lab | Focus | Run Command / Entry Point |
+| :--- | :--- | :--- |
+| [Lab 01](labs/01-fips-go-and-openssl/README.md) | Go 1.24 Native FIPS, BoringCrypto & OpenSSL 3 FIPS | `make lab-fips` & `labs/01-fips-go-and-openssl/run-docker-labs.sh` |
+| [Lab 02](labs/02-kind-hardened-cluster/README.md) | Baseline vs Hardened Kind Cluster (STIG/CIS/NSA + etcd encryption + audit) | `make lab-kind-hardened` & `make scan-cluster` |
+| [Lab 03](labs/03-policy-and-admission/README.md) | Pod Security Admission, CEL `ValidatingAdmissionPolicy` & Kyverno | Apply manifests in `labs/03-policy-and-admission/` |
+| [Lab 04](labs/04-network-zero-trust/README.md) | Zero Trust Default-Deny `NetworkPolicy` & DNS/App Least Privilege | `labs/04-network-zero-trust/test-connectivity.sh` |
+| [Lab 05](labs/05-supply-chain-sbom-cosign/README.md) | Distroless Build, Syft SBOM, Trivy Scan & Cosign Sign/Verify | `make lab-supply-chain` |
+| [Lab 06](labs/06-mitre-attack-scenarios/README.md) | MITRE ATT&CK Misconfigurations vs Remediations (Safe Static Lab) | `make scan-manifests` |
+
+---
+
+## Keeping This Repository Up To Date
+
+Standards evolve quickly (new DISA STIG revisions, CIS K8s versions, Go FIPS updates, CNSA 2.0 timelines, EU AI Act / CRA deadlines). Use the reusable prompt in [`prompts/refresh-standards-and-labs.md`](prompts/refresh-standards-and-labs.md) with your AI coding assistant quarterly or before an audit to refresh all guides, labs, blueprints, and blog posts.
+
+---
+
+## Disclaimer & License
+
+This repository is designed for **education, engineering reference, and defensive security validation**. Always consult your official Authorizing Official (AO), 3PAO, QSA, or legal/compliance counsel when certifying production systems against regulatory mandates.
+
+Licensed under the [Apache License 2.0](LICENSE).

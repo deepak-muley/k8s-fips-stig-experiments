@@ -1,0 +1,22 @@
+# INTENTIONALLY INSECURE POD — Designed to be BLOCKED by PSA 'restricted' and CEL guardrails
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod-demo
+  namespace: secure-apps
+spec:
+  hostNetwork: true
+  hostPID: true
+  containers:
+    - name: insecure-app
+      image: nginx:latest
+      securityContext:
+        privileged: true
+        runAsUser: 0
+      volumeMounts:
+        - name: host-root
+          mountPath: /host
+  volumes:
+    - name: host-root
+      hostPath:
+        path: /

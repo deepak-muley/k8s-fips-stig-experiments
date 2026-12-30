@@ -1,0 +1,35 @@
+# Production Hardened containerd Configuration (/etc/containerd/config.toml)
+# Aligned with CIS Docker/containerd Benchmark, DISA Container Platform SRG, and Air-Gap Registry Mirroring.
+version = 2
+
+[grpc]
+  uid = 0
+  gid = 0
+
+[plugins."io.containerd.grpc.v1.cri"]
+  # Enable SELinux container labeling on RHEL/Rocky hosts (set false on Ubuntu AppArmor hosts)
+  enable_selinux = true
+  # Prevent untrusted workloads from bypassing seccomp defaults
+  enable_unprivileged_ports = false
+  enable_unprivileged_icmp = false
+  # Point sandbox pause image to your internal FIPS/air-gapped registry
+  sandbox_image = "registry.internal.corp/k8s/pause:3.10"
+
+  [plugins."io.containerd.grpc.v1.cri".containerd]
+    default_runtime_name = "runc"
+    # Restrict base image snapshotter to overlayfs with strict permissions
+    snapshotter = "overlayfs"
+
+    [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
+      runtime_type = "io.containerd.runc.v2"
+      [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc.options]
+        # Required by Kubernetes and systemd-based Linux distros
+        SystemdCgroup = true
+
+    # Optional: Sandboxed RuntimeClass for untrusted multi-tenant or code-executing AI agent pods
+    [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.gvisor]
+      runtime_type = "io.containerd.runsc.v1"
+
+  [plugins."io.containerd.grpc.v1.cri".registry]
+    # Use certs.d directory for per-registry TLS CA pinning and air-gapped mirrors (never allow insecure HTTP!)
+    config_path = "/etc/containerd/certs.d"

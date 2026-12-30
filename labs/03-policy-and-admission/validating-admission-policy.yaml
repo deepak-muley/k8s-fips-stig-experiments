@@ -1,0 +1,33 @@
+# Native Kubernetes CEL ValidatingAdmissionPolicy (GA in K8s 1.30+ — no external webhook needed!)
+# Blocks :latest image tags, requires memory/CPU limits, and forbids hostPath volumes.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: k8s-sec-guardrails
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: "object.spec.containers.all(c, !c.image.endsWith(':latest') && c.image.contains(':'))"
+      message: "CIS/SLSA Violation: Container images must specify an explicit version tag or @sha256 digest (never ':latest')."
+    - expression: "object.spec.containers.all(c, has(c.resources) && has(c.resources.limits) && ('memory' in c.resources.limits) && ('cpu' in c.resources.limits))"
+      message: "NSA/MITRE T1496 Violation: Every container must define CPU and memory resource limits."
+    - expression: "!has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.hostPath))"
+      message: "STIG/MITRE T1611 Violation: hostPath volumes are prohibited."
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: k8s-sec-guardrails-binding
+spec:
+  policyName: k8s-sec-guardrails
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        compliance.security/tier: high-assurance

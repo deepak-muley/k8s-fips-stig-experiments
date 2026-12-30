@@ -1,0 +1,13 @@
+# Multi-stage Linux build demonstrating GOEXPERIMENT=boringcrypto (used in K8s FIPS distros)
+FROM golang:1.24-bookworm AS builder
+
+WORKDIR /src
+COPY tools/fips-inspector/ .
+
+# BoringCrypto requires CGO_ENABLED=1 on Linux (amd64/arm64)
+RUN CGO_ENABLED=1 GOEXPERIMENT=boringcrypto go build -o /out/fips-inspector-boring .
+
+FROM debian:bookworm-slim
+COPY --from=builder /out/fips-inspector-boring /usr/local/bin/fips-inspector-boring
+ENTRYPOINT ["/usr/local/bin/fips-inspector-boring"]
+CMD ["binary", "/usr/local/bin/fips-inspector-boring"]

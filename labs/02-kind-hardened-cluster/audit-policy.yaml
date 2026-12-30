@@ -1,0 +1,36 @@
+# Kubernetes Audit Policy aligned with CIS 3.2, DISA STIG V-242402, and NIST AU-2/AU-3
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - "RequestReceived"
+rules:
+  # Log Secret, ConfigMap, and TokenReview access at Metadata level (never log secret values!)
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+      - group: "authentication.k8s.io"
+        resources: ["tokenreviews"]
+
+  # Log RBAC, Webhook, and Pod exec/attach/portforward changes at Request level
+  - level: Request
+    resources:
+      - group: "rbac.authorization.k8s.io"
+        resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
+      - group: "admissionregistration.k8s.io"
+        resources: ["mutatingwebhookconfigurations", "validatingwebhookconfigurations"]
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+
+  # Skip noisy read-only health/watch endpoints
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /livez*
+      - /readyz*
+      - /version
+
+  # Log all other write operations at RequestResponse and reads at Metadata
+  - level: Request
+    verbs: ["create", "update", "patch", "delete", "deletecollection"]
+  - level: Metadata

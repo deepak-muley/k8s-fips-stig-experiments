@@ -1,0 +1,37 @@
+# Demonstrates OpenSSL 3 FIPS provider enforcement inside a container
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential perl ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Build OpenSSL 3.0 FIPS provider (educational lab demonstrating fips.so + fipsinstall)
+ENV OPENSSL_VER=3.0.15
+WORKDIR /tmp/openssl-build
+RUN curl -fsSL "https://www.openssl.org/source/openssl-${OPENSSL_VER}.tar.gz" -o openssl.tar.gz \
+    && tar -xzf openssl.tar.gz \
+    && cd "openssl-${OPENSSL_VER}" \
+    && ./Configure enable-fips --prefix=/usr/local/openssl-fips --openssldir=/usr/local/openssl-fips/ssl \
+    && make -j"$(nproc)" \
+    && make install_sw install_ssldirs install_fips \
+    && /usr/local/openssl-fips/bin/openssl fipsinstall \
+         -out /usr/local/openssl-fips/ssl/fipsmodule.cnf \
+         -module /usr/local/openssl-fips/lib64/ossl-modules/fips.so \
+    && rm -rf /tmp/openssl-build
+
+COPY labs/01-fips-go-and-openssl/openssl-fips.cnf /usr/local/openssl-fips/ssl/openssl.cnf
+
+ENV PATH="/usr/local/openssl-fips/bin:${PATH}"
+ENV LD_LIBRARY_PATH="/usr/local/openssl-fips/lib64"
+ENV OPENSSL_CONF="/usr/local/openssl-fips/ssl/openssl.cnf"
+
+CMD ["bash", "-c", "\
+  echo '=== 1. Active OpenSSL 3 Providers ===' && \
+  openssl list -providers && \
+  echo '' && \
+  echo '=== 2. Testing FIPS-Approved SHA-256 (Expected: PASS) ===' && \
+  echo -n 'hello-fips' | openssl dgst -sha256 && \
+  echo '' && \
+  echo '=== 3. Testing Non-FIPS MD5 (Expected: REJECTED by FIPS provider) ===' && \
+  (echo -n 'hello-fips' | openssl dgst -md5 && echo 'UNEXPECTED: MD5 succeeded!' || echo '[PASS] MD5 was blocked by OpenSSL 3 FIPS mode!') \
+"]

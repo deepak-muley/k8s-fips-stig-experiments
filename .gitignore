@@ -1,0 +1,26 @@
+# Built binaries and artifacts
+bin/
+dist/
+*.exe
+*.out
+*.test
+
+# Ephemeral lab outputs (SBOMs, keys, reports, audit logs)
+*.key
+*.pub
+*.pem
+*.crt
+*.sig
+*.sbom.json
+*.spdx.json
+*.cdx.json
+reports/
+.lab-tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

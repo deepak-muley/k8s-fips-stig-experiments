@@ -1,0 +1,19 @@
+# Step 1: Namespace with PSA restricted + Default-Deny ALL Ingress & Egress
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zero-trust-demo
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    compliance.security/tier: high-assurance
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: zero-trust-demo
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
