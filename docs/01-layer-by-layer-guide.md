@@ -35,6 +35,11 @@ A Kubernetes platform is only as strong as its weakest layer. Hardening pods whi
   - Tune kernel `sysctl` parameters (disable IP source routing, enable ASLR `kernel.randomize_va_space=2`, `fs.protected_hardlinks=1`, `fs.protected_symlinks=1`, `kernel.kptr_restrict=2`, `net.ipv4.conf.all.rp_filter=1`).
   - Lock down SSH (FIPS ciphers/MACs, disable root login & password auth, or remove SSH completely on immutable OSes like Talos/Bottlerocket).
   - Enable File Integrity Monitoring (**AIDE** or **Wazuh/OSSEC**).
+- **Why immutable golden images (and NEVER SSH-patching live nodes)?**
+  1. **Autoscaling breaks manual patches (drift)**: When Cluster Autoscaler, Karpenter, or Cluster API launches a new node during a traffic spike, it boots from the *base AMI/VM image* — silently losing any manual SSH tweaks and creating non-compliant "snowflake" nodes.
+  2. **Live FIPS/STIG changes can brick production nodes**: Enabling FIPS requires a kernel reboot, and running `oscap --remediate` / `usg fix` live can tighten firewall rules, `/var` mount options, or `sysctl` values and disconnect `kubelet` or evict running pods. Building in CI lets you **boot, reboot, scan, and smoke-test in staging first**.
+  3. **Attack surface & audit trail (`CM-3` / `CM-6`)**: Keeping SSH open invites lateral movement (many hardened K8s OSes like Talos/Bottlerocket remove SSH entirely), and ad-hoc SSH commands lack peer-reviewed Git history. With Packer/Image Builder CI, every OS change is a reviewed PR tied to an immutable image digest and an attached OpenSCAP/USG scan report.
+  4. **Fast rollbacks & patching (`RA-5` / `SI-2`)**: Rolling out a kernel CVE fix (or rolling back a bad patch) is simply replacing nodes (`cordon -> drain -> replace`) with a freshly built image. *(For true emergency host forensics, use temporary MFA-gated, session-recorded break-glass access strictly for read-only triage — then terminate the touched node and bake the permanent fix into CI.)*
 - **How to verify**:
   ```bash
   bash tools/scripts/check-os-fips-stig.sh
@@ -140,9 +145,10 @@ A Kubernetes platform is only as strong as its weakest layer. Hardening pods whi
 
 - **Standards**: **NIST SP 800-207 (Zero Trust)**, **NIST SP 800-204A**, **NSA/CISA**, **PCI-DSS** (CDE segmentation), **GDPR / CRS** (encryption in transit), **FIPS 140-3**.
 - **What to do**:
-  - Choose a NetworkPolicy-enforcing CNI (**Cilium** or **Calico**) — default Kindnet/Flannel does NOT enforce NetworkPolicies.
+  - Choose a NetworkPolicy-enforcing CNI (**Cilium** or **Calico**) — default Kindnet/Flannel does **not** enforce NetworkPolicies (your policies will apply silently without dropping a single packet!).
   - Deploy **default-deny ingress & egress `NetworkPolicy`** in every namespace, then explicitly allow DNS (`kube-dns` UDP/TCP 53) and required east-west service flows.
-  - Block access from workload pods to cloud instance metadata endpoints (`169.254.169.254/32`).
+    - *Why default-deny matters*: Out of the box, Kubernetes has a **flat, wide-open network** — every pod in every namespace can talk to every other pod in every other namespace *and* reach the public internet. If a single low-privilege web pod is compromised (e.g., via an RCE bug or vulnerable npm/PyPI library), an attacker can immediately scan internal databases, Redis, Vault, RAG vector DBs, or admin panels across the cluster (**Lateral Movement**) and exfiltrate data to an external server (**Exfiltration**). A default-deny `NetworkPolicy` flips Kubernetes from *"allow everything"* to *"deny everything unless explicitly allowed"* — the core requirement of **NIST SP 800-207 Zero Trust**, **PCI-DSS CDE segmentation**, **DISA STIG V-242382**, and **NSA/CISA**.
+  - Block access from workload pods to cloud instance metadata endpoints (`169.254.169.254/32` — prevents SSRF attacks from stealing node cloud IAM credentials).
   - Enable **transparent node-to-node encryption** (Cilium **IPSec FIPS mode** or WireGuard — note: for strict FIPS 140-3, use **IPSec with AES-GCM** rather than non-FIPS ChaCha20/WireGuard!).
   - Enforce **TLS 1.2/1.3 + FIPS cipher suites** on Ingress/Gateway API controllers with automated certificate issuance/rotation (`cert-manager`).
   - For Zero Trust L7 mTLS & workload identity: deploy **SPIFFE/SPIRE** with **Istio (FIPS build)** or **Cilium mTLS**.
