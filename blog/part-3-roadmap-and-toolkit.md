@@ -22,15 +22,15 @@ In Parts 1 and 2, we mapped the standards and all 10 layers of a secure Kubernet
 - Bake immutable **RHEL 9 / Ubuntu Pro FIPS + DISA STIG** golden images via Packer/Image Builder + OpenSCAP/USG.
 - Roll out **Falco/Tetragon** runtime detection + **Trivy Operator** wired to an off-cluster SIEM, plus **Vault + External Secrets Operator**.
 
-### Phase 3: Long-Term High-Assurance (Months 3–12+ — FedRAMP High, DoD IL5, Zero Trust, EU AI Act)
-- Achieve end-to-end **FIPS 140-3** (OS + K8s + IPSec CNI + Envoy mesh + app runtimes) and begin **CNSA 2.0** post-quantum readiness.
+### Phase 3: Long-Term High-Assurance & Post-Quantum Readiness (Months 3–12+ — FISMA / FedRAMP High / DoD IL5 / Zero Trust / EU AI Act)
+- Achieve end-to-end **FIPS 140-3** (OS + K8s + IPSec CNI + Envoy mesh + polyglot app runtimes) and execute your **Post-Quantum Cryptography (PQC)** roadmap (AES-256 at rest, CBOM, Hybrid PQ TLS 1.3 `X25519MLKEM768`, **ML-DSA / CNSA 2.0** migration).
 - Deploy **NIST SP 800-207 Zero Trust** (SPIFFE/SPIRE + strict L7 mTLS + TPM/Secure Boot attestation).
-- Build **SLSA Level 3+** hermetic pipelines, air-gapped registries (**Harbor + Zarf**), Confidential GPUs / gVisor agent sandboxes, and automated **OSCAL / cATO** compliance (**Lula** / **MITRE SAF**).
+- Build **SLSA Level 3+** hermetic pipelines, air-gapped registries (**Harbor + Zarf**), Confidential GPUs / gVisor agent sandboxes, and automated **OSCAL / FedRAMP 20x / cATO** compliance (**Lula** / **MITRE SAF**).
 
 ---
 
 ### The Standard Toolkit to Get There Quickly
-- **Scan & Verify**: `trivy`, `kubescape`, `kube-bench`, `testssl.sh`, OpenSCAP (`oscap`) / Ubuntu `usg`, and our `fips-inspector` CLI.
+- **Scan & Verify**: `trivy` (plus CISA KEV + EPSS + VEX triage), `kubescape`, `kube-bench`, `testssl.sh`, OpenSCAP (`oscap`) / Ubuntu `usg`, and our Go 1.24 `fips-inspector` CLI (FIPS + PQC `ML-KEM`).
 - **Policy & Supply Chain**: PSA, CEL `ValidatingAdmissionPolicy`, Kyverno / Gatekeeper, `syft`, `cosign`, `gitleaks`, Harbor, Zarf.
 - **Zero Trust & Runtime**: Cilium (IPSec + Hubble), Istio (FIPS), SPIFFE/SPIRE, `cert-manager`, Vault/ESO, Falco, Tetragon, gVisor/Kata.
 - **AI Security**: `modelscan`, Sigstore `model-signing`, NVIDIA `garak` / Microsoft `PyRIT`, Presidio / NeMo Guardrails.
@@ -38,6 +38,6 @@ In Parts 1 and 2, we mapped the standards and all 10 layers of a secure Kubernet
 ---
 
 ### Grab the TL;DR Checklist & Runnable Labs
-Start auditing your platform today with the one-page **`CHECKLIST.md`**, all 13 deep-dive guides, 6 runnable labs, production blueprints, and even a reusable AI prompt to keep your security standards up to date:
+Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **15 deep-dive guides** (including Managed vs Self-Managed K8s FIPS comparisons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
 
 👉 **GitHub Repository:** [https://github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)

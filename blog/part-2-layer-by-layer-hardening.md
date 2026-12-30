@@ -18,7 +18,8 @@ In Part 1, we decoded the compliance alphabet soup. Now let's answer the practic
 ### Layers 3–4: Control Plane, `etcd` & Kubelet
 - Disable `--anonymous-auth=false`, `--profiling=false`, and kubelet `readOnlyPort: 0`.
 - Enforce TLS 1.2/1.3 + FIPS cipher suites, **Kubernetes Audit Policy**, and **`etcd` encryption at rest via KMS v2**.
-- **Watch out for the FIPS Trap**: Setting FIPS TLS ciphers on upstream upstream Go binaries is **not** FIPS compliant unless the binaries themselves are built with a CMVP-validated module (Go 1.24+ native `GOFIPS140`, `GOEXPERIMENT=boringcrypto`, or Red Hat's OpenSSL-backed Go)!
+- **Watch out for the FIPS Trap**: Setting FIPS TLS ciphers on upstream Go binaries is **not** FIPS compliant unless the binaries themselves are built with a CMVP-validated module (Go 1.24+ native `GOFIPS140`, `GOEXPERIMENT=boringcrypto`, or Red Hat's OpenSSL-backed Go)!
+- **Future-Proofing for Post-Quantum Crypto (PQC)**: Upgrade `etcd`/LUKS/KMS encryption to **AES-256** immediately (already quantum-safe), enable **Hybrid PQ TLS 1.3 (`X25519MLKEM768` / `SecP256r1MLKEM768`)** on Ingress & Go 1.24+ control planes to block "Harvest Now, Decrypt Later" attacks, and generate a **CBOM** before migrating PKI/signing to **ML-DSA / LMS**.
 
 ### Layer 5: Networking & Zero Trust (NIST SP 800-207)
 - Enforce default-deny `NetworkPolicy` per namespace, block cloud IMDS (`169.254.169.254`), and adopt **SPIFFE/SPIRE + FIPS mTLS**.
@@ -27,15 +28,15 @@ In Part 1, we decoded the compliance alphabet soup. Now let's answer the practic
 ### Layers 6–8: Admission, Supply Chain, Apps & AI Workloads
 - Enforce **Pod Security Admission (`restricted`)**, native CEL `ValidatingAdmissionPolicy`, **Kyverno + Cosign** signature verification, and **Falco/Tetragon** runtime detection.
 - Ship Distroless/Iron Bank images with `syft` SBOMs, `trivy` CVE gates, `runAsNonRoot`, `readOnlyRootFilesystem`, and `automountServiceAccountToken: false`.
-- For **Go apps**, test Go 1.24's native `GOFIPS140=v1.0.0` + `GODEBUG=fips140=only` — it hard-blocks non-FIPS MD5/RC4 calls right in your terminal!
+- For **polyglot apps**, test Go 1.24's native `GOFIPS140=v1.0.0` + `GODEBUG=fips140=only` (hard-blocks non-FIPS MD5/RC4 while supporting FIPS 203 `ML-KEM`!), Java **BCFIPS**, Python **OpenSSL 3 FIPS**, and Node `--force-fips`.
 - For **AI/LLM workloads**, ban unsafe Python Pickle weights in favor of **SafeTensors**, generate **ML-BOMs**, isolate RAG vector DBs per tenant, and add prompt/PII guardrails.
 
 ### Layer 9: Observability & ConMon
-- Ship K8s audit logs, `auditd`, and Falco alerts to an off-cluster tamper-evident SIEM and automate compliance evidence via **Trivy Operator**, **Kubescape**, and **OSCAL (Lula)**.
+- Ship K8s audit logs, `auditd`, and Falco alerts to an off-cluster tamper-evident SIEM **inside your Authorization Boundary** (critical for FISMA/FedRAMP!) and automate compliance evidence via **Trivy Operator**, **Kubescape**, and **OSCAL (Lula)**.
 
 ---
 
-**Hands-on labs, Go 1.24 `fips-inspector` CLI, hardened Kind cluster & RHEL/Ubuntu/CAPI blueprints:**
+**8 hands-on labs, Go 1.24 `fips-inspector` (FIPS + PQC) CLI, Managed vs Self-Managed K8s FIPS Matrix & RHEL/Ubuntu/CAPI blueprints:**
 👉 [github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)
 
 *Up next in Part 3: Your phased execution roadmap (Quick Wins vs Long-Term Goals) and the exact open-source toolchain to get there fast.*
