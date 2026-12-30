@@ -56,7 +56,7 @@ flowchart TB
 5. [`docs/04-stig-cis-nsa-deep-dive.md`](docs/04-stig-cis-nsa-deep-dive.md) — DISA STIG (OS + K8s), CIS Benchmarks, NSA/CISA Hardening Guide, OpenSCAP, `kube-bench`, `kubescape`
 6. [`docs/05-mitre-attack-k8s.md`](docs/05-mitre-attack-k8s.md) — MITRE ATT&CK for Containers & Kubernetes (tactics, misconfigurations, detections, preventions)
 7. [`docs/06-supply-chain-and-zero-trust.md`](docs/06-supply-chain-and-zero-trust.md) — SLSA, SBOMs, Cosign, Iron Bank, and NIST SP 800-207 Zero Trust (mTLS, SPIFFE/SPIRE, NetworkPolicies)
-8. [`docs/07-audit-and-ato-readiness.md`](docs/07-audit-and-ato-readiness.md) — Federal RMF, ATO, SSP, STIG Checklists, OSCAL, POA&M, air-gap, and Continuous Monitoring
+8. [`docs/07-audit-and-ato-readiness.md`](docs/07-audit-and-ato-readiness.md) — **FISMA, FedRAMP (Rev 5 & 20x)**, NIST RMF, ATO/cATO, Authorization Boundary rules, ConMon deliverables, SSP/OSCAL, POA&M SLAs, and air-gapped operations
 9. [`docs/08-certifications-and-regulations.md`](docs/08-certifications-and-regulations.md) — Global certifications & regulations (**Common Criteria, FIPS CMVP, CNCF Conformance, FedRAMP, DoD IL2–6, CMMC, CJIS, ITAR, GDPR, OECD CRS & FATCA, ISO 27001/27017/27701/42001, SOC 2, PCI-DSS, HIPAA, EU AI Act, DORA, CRA, NIS2, BSI C5, SecNumCloud, IRAP**)
 10. [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](docs/09-security-roadmap-quick-wins-vs-long-term.md) — Short-Term Quick Wins (Days 1–14) vs Medium-Term (Weeks 3–12) vs Long-Term High-Assurance (Months 3–12+) for Platform & App teams
 11. [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md) — The standard open-source & enterprise tools you need to get there quickly

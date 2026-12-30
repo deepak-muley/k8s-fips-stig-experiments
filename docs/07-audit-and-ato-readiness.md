@@ -1,36 +1,107 @@
-# Federal Audit, RMF & ATO Readiness Guide
+# FISMA, FedRAMP, DoD RMF & ATO Readiness Guide
 
-Understanding how federal **Authority to Operate (ATO)** and commercial audits (SOC 2, ISO 27001, PCI-DSS) actually operate prevents engineers from building secure clusters that still fail audits due to missing evidence, documentation, or boundary clarity.
-
----
-
-## 1. NIST Risk Management Framework (RMF — SP 800-37)
-
-Every US Federal / FedRAMP / DoD system follows the 7-step RMF lifecycle:
-1. **Prepare**: Define system authorization boundary, roles (System Owner, ISSO, ISSM, AO), and control inheritance (what AWS GovCloud / Azure Gov / Bare Metal provides vs what your K8s platform provides).
-2. **Categorize (FIPS 199 / SP 800-60)**: Classify Confidentiality, Integrity, and Availability impact (**Low**, **Moderate**, **High** — or DoD **IL2 / IL4 / IL5 / IL6**).
-3. **Select (NIST SP 800-53)**: Choose baseline controls + overlays (e.g., FedRAMP High = ~410 controls).
-4. **Implement**: Configure OS FIPS/STIG, hardened Kubernetes, Zero Trust, audit logging, and document every control in the **SSP (System Security Plan)**.
-5. **Assess**: An independent assessor (**3PAO** for FedRAMP, **SCA** for DoD) runs technical tests (`oscap`, `kube-bench`, STIG checklists, penetration test) and reviews evidence.
-6. **Authorize (ATO / cATO)**: Authorizing Official (AO) reviews residual risk, approves any **POA&M** items, and grants an **ATO** (typically 3 years) or **cATO (Continuous ATO)** when DevSecOps continuous monitoring is proven.
-7. **Monitor (ConMon)**: Monthly vulnerability scans, annual penetration tests, 30/90/180-day remediation SLAs, and continuous drift detection.
+Understanding how **FISMA**, **FedRAMP (Rev 5 & 20x)**, and federal **Authority to Operate (ATO)** actually work prevents engineers from building technically hardened Kubernetes clusters that still fail federal assessments due to boundary leaks, missing FIPS CMVP mappings, or incomplete Continuous Monitoring (ConMon) evidence.
 
 ---
 
-## 2. Core Audit Artifacts Engineers Must Produce
+## 1. FISMA vs FedRAMP — How They Relate
 
-| Artifact | Purpose | How to Automate for Kubernetes |
+| Dimension | FISMA (Federal Information Security Modernization Act) | FedRAMP (Federal Risk and Authorization Management Program) |
 | :--- | :--- | :--- |
-| **System Security Plan (SSP)** | Master document describing architecture, data flows, authorization boundary, and how every NIST 800-53 control is implemented | Write in **OSCAL** (JSON/YAML) alongside GitOps repos using **Lula** or Compliance Trestle |
-| **STIG Checklists (`.ckl` / `.cklb`)** | Line-by-line pass/fail/NA status for OS STIG, Container SRG, and Kubernetes STIG | Generate automatically via **OpenSCAP (`oscap`)**, **CINC Auditor / MITRE SAF**, and visualize in **Heimdall** |
-| **FIPS Validation Matrix** | Table listing every binary/component in the boundary, its crypto module, and its **NIST CMVP Certificate #** | Track base OS (RHEL/Ubuntu CMVP #), K8s Go module version, Envoy BoringSSL-FIPS, and app runtimes; verify via `fips-inspector` |
-| **Monthly ConMon Vulnerability Package** | OS, container image, and K8s CVE scan reports + **SBOMs** + **VEX** justifications | Export monthly JSON/CSV from **Trivy Operator**, **Harbor**, **Syft**, and **OpenSCAP** |
-| **POA&M (Plan of Action & Milestones)** | Formal tracker for any open finding/exception with root cause, compensating control, and target remediation date | Standard FedRAMP remediation SLAs: **Critical/High: 30 days**, **Moderate: 90 days**, **Low: 180 days** |
-| **Audit Log & Incident Evidence** | Proof that K8s audit logs, `auditd`, and Falco alerts are collected, retained, and reviewed | Off-cluster SIEM retention policy + automated alert test reports |
+| **What It Is** | US federal **law** (2002, modernized 2014) mandating information security across all federal executive agencies and contractor-operated federal systems. | Standardized, government-wide **cloud authorization program** (codified by the FedRAMP Authorization Act) implementing FISMA for Cloud Service Offerings (CSOs). |
+| **Who Needs It** | Any system operated **by or on behalf of a single federal agency** (on-prem bare-metal, agency data center, or dedicated agency cloud VPC). | Any **commercial Cloud Service Provider (CSP)** / SaaS / PaaS / managed Kubernetes platform sold to **multiple federal agencies** ("do once, use many times"). |
+| **Core Technical Backbone** | FIPS 199 + FIPS 200 + **NIST SP 800-53 Rev 5** + **NIST SP 800-37 (RMF)**. | **NIST SP 800-53 Rev 5** + FedRAMP-specific parameters/overlays + mandatory **FIPS 140-3** + standardized **3PAO** testing & monthly ConMon. |
+| **Assessor & Authorizer** | Agency Security Control Assessor (**SCA**) -> Agency Authorizing Official (**AO**) issues a **FISMA ATO**. | Accredited independent **3PAO** (Third-Party Assessment Organization) -> Sponsoring Agency AO (or FedRAMP PMO / 20x pathway) issues a **FedRAMP Authorization** listed on the FedRAMP Marketplace. |
+| **Oversight & Reporting** | Annual OMB / Inspector General (OIG) FISMA audit & CISA BOD directives (e.g., BOD 22-01 KEV). | Ongoing monthly ConMon package + annual 3PAO assessment + Significant Change Requests (SCR). |
+
+> **Kubernetes Rule of Thumb**: If you build a Kubernetes cluster *for one agency inside their environment*, you pursue a **FISMA ATO**. If you operate a *cloud-hosted platform or SaaS running on Kubernetes* for federal customers, you pursue **FedRAMP** (inheriting IaaS physical/hypervisor controls from a FedRAMP High cloud such as AWS GovCloud, Azure Government, or GCP Assured Workloads).
 
 ---
 
-## 3. Air-Gapped / Disconnected Environments (DoD IL5 / IL6 & Sovereign)
+## 2. FISMA & FedRAMP Impact Levels (FIPS 199 + NIST SP 800-53 Rev 5)
+
+Under **FIPS 199** and **NIST SP 800-60**, every federal system is categorized by the worst-case impact (**Low**, **Moderate**, or **High**) of a loss of **Confidentiality**, **Integrity**, or **Availability** (High-Water Mark rule):
+
+| Impact Level | Approx. NIST 800-53 Rev 5 Controls | Typical Data & Mission Scope | Key Kubernetes & Platform Requirements |
+| :--- | :--- | :--- | :--- |
+| **FedRAMP LI-SaaS** | Tailored Low (~36 core SaaS controls) | Low-risk SaaS holding no PII (other than login credentials) and no sensitive federal data | Standard TLS/FIPS, MFA, cloud inheritance, vulnerability scanning, basic audit logging. |
+| **FISMA / FedRAMP Low** | ~156 controls | Publicly available or low-sensitivity operational data; limited adverse effect if compromised | Hardened OS & K8s baseline (CIS/STIG), FIPS 140-3 crypto, RBAC + MFA, audit logging, monthly scanning, POA&M. |
+| **FISMA / FedRAMP Moderate** | ~323 controls (~80% of federal workloads) | PII, financial/operational data, non-classified CUI; serious adverse effect if compromised | Full FIPS 140-3 in transit & at rest (`etcd` KMS v2 + PV encryption), strict network segmentation (`NetworkPolicy`), phishing-resistant MFA (PIV/CAC/FIDO2 for admins), off-cluster SIEM, runtime IDS/FIM (Falco/AIDE), annual 3PAO pen test (6 attack vectors). |
+| **FISMA / FedRAMP High** | ~410 controls | Law enforcement, healthcare, emergency services, financial systems, High-Value Assets (HVAs); severe/catastrophic adverse effect | Everything in Moderate PLUS: **US-based US Persons only** for operations/support/data, dedicated/strongly isolated GovCloud tenancy, stricter physical & media sanitization, hardware-backed KMS/HSM, strict egress filtering, enhanced incident response & DR/failover testing. |
+
+*(For US Department of Defense workloads, **DoD Cloud SRG IL2 / IL4 / IL5 / IL6** builds directly on FedRAMP Moderate/High with mandatory DISA STIGs and DoD-specific overlays.)*
+
+---
+
+## 3. FedRAMP Modernization: Rev 5 -> FedRAMP 20x
+
+Historically, FedRAMP required massive static Word documents (600+ page SSPs) and 12–18 month review cycles. **FedRAMP 20x** (launched 2025–2026) modernizes authorization around cloud-native engineering:
+- **Key Security Indicators (KSIs)**: Shifts focus from narrative prose to verifiable, outcome-based technical indicators mapped to NIST SP 800-53.
+- **Automated Machine-Readable Validation (OSCAL)**: Encourages continuous automated evidence generation (via tools like **Lula**, **Trivy Operator**, **OpenSCAP**, and **Kyverno**) rather than point-in-time screenshots.
+- **Continuous Reporting**: Real-time compliance posture visibility replacing static annual snapshots.
+
+---
+
+## 4. The #1 Kubernetes Audit Trap: The Authorization Boundary
+
+In both FISMA and FedRAMP audits, assessors scrutinize your **Authorization Boundary Diagram (ABD)** first. Every component that processes, stores, or transmits **federal data OR federal security metadata** (logs, metrics, traces, container vulnerability reports, secrets) MUST be inside the boundary — or be a separately FedRAMP-authorized service at an equal or higher impact level!
+
+### What Must Be Inside a FedRAMP Kubernetes Boundary
+- Control plane (`kube-apiserver`, `etcd`, `kube-controller-manager`, `kube-scheduler`) and all worker/GPU nodes
+- Private container & Helm registry (**Harbor** / AWS ECR GovCloud / ACR Gov) — **never** pull live production images from public Docker Hub!
+- Internal CI/CD deployment agents (Flux / Argo CD / self-hosted runners with cluster write access)
+- Secrets management & PKI (Vault / GovCloud KMS HSM / `cert-manager`)
+- Observability, SIEM, and vulnerability scanning stack (Fluent Bit, OpenTelemetry, Prometheus, Elastic/Splunk/GovCloud SIEM, Trivy Operator) — **never** ship cluster logs or alerts to a commercial non-FedRAMP SaaS Datadog/PagerDuty/Slack!
+- Bastion / Jump hosts / VPN / Zero Trust admin access gateways (enforcing phishing-resistant MFA — `IA-2(1)`/`IA-2(6)`)
+- Any AI/LLM inference engine or vector database touching federal prompts/documents
+
+---
+
+## 5. NIST Risk Management Framework (RMF — SP 800-37)
+
+Every FISMA, FedRAMP, and DoD system follows the 7-step RMF lifecycle:
+1. **Prepare**: Define authorization boundary, roles (System Owner, ISSO, ISSM, AO), and inherited controls (IaaS/cloud vs K8s platform vs tenant app).
+2. **Categorize (FIPS 199 / SP 800-60)**: Assign Confidentiality, Integrity, and Availability impact levels (`Low`, `Moderate`, `High`).
+3. **Select (NIST SP 800-53)**: Select the baseline control set + FedRAMP/agency overlays and tailor exceptions.
+4. **Implement**: Configure OS FIPS/STIG, hardened Kubernetes, Zero Trust, SIEM, and document every control in the **SSP (System Security Plan)**.
+5. **Assess**: Independent assessor (**3PAO** / **SCA**) executes the Security Assessment Plan (**SAP**), validates `oscap`/`kube-bench`/STIG checklists, runs a 6-vector penetration test, and produces the Security Assessment Report (**SAR**).
+6. **Authorize (ATO / cATO)**: Authorizing Official reviews the SSP + SAR + POA&M and grants an **ATO** (or **cATO** for continuous DevSecOps pipelines).
+7. **Monitor (ConMon)**: Execute continuous monthly vulnerability scanning, drift detection, POA&M remediation, and annual reassessments.
+
+---
+
+## 6. Mandatory FISMA / FedRAMP Core Artifacts & ConMon Deliverables
+
+| Artifact / Cadence | Purpose | How to Automate on Kubernetes |
+| :--- | :--- | :--- |
+| **System Security Plan (SSP)** *(Initial + Annual)* | Master blueprint of architecture, ABD, data flows, FIPS modules, and all NIST 800-53 controls | Author as **OSCAL** alongside GitOps repos using **Lula** / Compliance Trestle |
+| **Integrated Inventory Workbook (IIW)** *(Monthly)* | Exact inventory of every host, IP, OS, container image digest, and software asset (`CM-8`) | Auto-export from Kubernetes API (`kubectl get nodes,pods -o json`) + `syft` SBOMs |
+| **Monthly ConMon Vulnerability Package** *(Monthly)* | Authenticated OS (`OpenSCAP`/Tenable), container image (`Trivy`/Harbor), and web/API scan results (`RA-5`) | Export monthly JSON/CSV from **Trivy Operator**, **Harbor**, and **OpenSCAP** |
+| **POA&M (Plan of Action & Milestones)** *(Monthly)* | Formal tracker of open findings, deviation requests (False Positive / Operational Requirement / Risk Adjustment), and remediation dates | Enforce FedRAMP SLAs: **High/Critical: 30 days**, **Moderate: 90 days**, **Low: 180 days** (CISA **KEV** catalog items: typically **14 days**!) |
+| **FIPS 140-3 Cryptographic Matrix** *(Initial + Changes)* | Every component inside the boundary mapped to its **NIST CMVP Certificate #** (`SC-13`) | Track OS CMVP # (RHEL/Ubuntu Pro) + K8s/Envoy/app FIPS builds; verify with `./bin/fips-inspector` |
+| **STIG / CIS Hardening Checklists** *(Monthly / Quarterly)* | Pass/fail evidence for OS STIG, Container SRG, and K8s STIG/CIS (`CM-6`) | Automate via **OpenSCAP**, **`kube-bench`**, **`kubescape`**, and **CINC Auditor / MITRE SAF** |
+| **Annual Assessment & Penetration Test** *(Annual)* | 3PAO tests core + rotating subset of controls and executes 6-vector pen test (including K8s container breakout & tenant isolation) | Run pre-audit internal red-team drills using **MITRE ATT&CK** (`docs/05-mitre-attack-k8s.md`) |
+| **Significant Change Request (SCR)** *(Before Major Changes)* | Required before altering the authorization boundary, swapping CNI/mesh/KMS, adding AI/LLM services, or upgrading major control-plane architecture | Gate via GitOps PR review + 3PAO Security Impact Analysis (SIA) |
+
+---
+
+## 7. Quick Engineering Mapping: High-Scrutiny FISMA / FedRAMP Controls on Kubernetes
+
+| NIST 800-53 Control | FISMA / FedRAMP Requirement | Concrete Kubernetes Implementation |
+| :--- | :--- | :--- |
+| **`AC-2` / `AC-6`** | Account management & least privilege | OIDC federation (no static kubeconfigs), periodic RBAC reviews, zero unnecessary `cluster-admin` or `*` wildcards |
+| **`IA-2(1)` / `IA-2(6)`** | Phishing-resistant MFA for privileged & non-privileged access | Hardware FIDO2/WebAuthn or PIV/CAC via IdP (Okta Gov / Entra Gov / Keycloak) for `kubectl`, Harbor, Vault, SIEM |
+| **`SC-7`** | Boundary protection & microsegmentation | Private API server, egress firewall/proxy, default-deny `NetworkPolicy` everywhere, block cloud IMDS (`169.254.169.254`) |
+| **`SC-8` / `SC-13` / `SC-28`** | FIPS 140-3 encryption in transit & at rest | Kernel `fips=1`, FIPS K8s/containerd/Envoy binaries, TLS 1.2/1.3 FIPS ciphers, `etcd` KMS v2 + encrypted PVs/backups, IPSec FIPS CNI |
+| **`AU-2` / `AU-6` / `AU-9`** | Comprehensive audit logging & tamper protection | K8s `AuditPolicy` + OS `auditd` + Falco shipped off-cluster to immutable SIEM inside the boundary (90d online / 1yr+ archive) |
+| **`CM-6` / `CM-7` / `CM-8`** | Hardened config, least functionality & inventory | Immutable STIG/CIS golden nodes, Distroless/Iron Bank images, PSA `restricted`, Kyverno/CEL policies, automated asset inventory |
+| **`RA-5` / `SI-2`** | Vulnerability scanning & timely flaw remediation | CI + runtime `trivy` + OS OpenSCAP scans meeting 30/90/180-day (and 14-day KEV) SLAs via immutable node/image rebuilds |
+| **`IR-4` / `IR-6`** | Incident handling & federal reporting | Falco/Tetragon SIEM alerts + documented runbook meeting **US-CERT / CISA** incident reporting timelines (1 hour for major incidents!) |
+| **`CP-9` / `CP-10`** | System backups & recovery testing | Encrypted `etcd` snapshots + Velero/CSI backups stored in separate GovCloud region, tested annually (`CP-4`) |
+
+---
+
+## 8. Air-Gapped / Disconnected Environments (DoD IL5 / IL6 & Sovereign)
 
 High-security federal and defense clusters often have **zero outbound internet access**:
 - **Private Artifact Mirroring**: Mirror all OCI images, Helm charts, OS RPM/DEB repos, Trivy vulnerability DBs (`trivy-db`, `trivy-java-db`), and AI model weights into an internal registry (**Harbor**) using **Zarf**, **Hauler**, or **`skopeo`**.
@@ -39,7 +110,7 @@ High-security federal and defense clusters often have **zero outbound internet a
 
 ---
 
-## 4. Continuous ATO (cATO) & Compliance-as-Code
+## 9. Continuous ATO (cATO) & Compliance-as-Code
 
 Traditional 3-year paper ATOs cannot keep pace with Kubernetes releases. Modern DoD and federal programs adopt **cATO**:
 - **Immutable Infrastructure**: Rebuild hardened FIPS/STIG node images via CI (Packer / Image Builder + Cluster API) instead of SSH patching live nodes.
