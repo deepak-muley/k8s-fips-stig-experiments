@@ -2,6 +2,8 @@
 
 Trying to jump straight from a default Kubernetes cluster to FedRAMP High / DoD IL5 / Zero Trust on Day 1 leads to broken workloads, developer revolt, and stalled projects. Instead, sequence your security program into **three clear phases**, separating what the **Platform Team** owns from what **Application Teams** own.
 
+If you are still choosing a platform, start with [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](17-vendor-pros-cons-and-secure-platform-path.md).
+
 ```mermaid
 flowchart LR
     P1["Phase 1: Quick Wins (Days 1-14) - 80% Risk Reduction, Low Friction"] --> P2["Phase 2: Platform Hardening (Weeks 3-12) - Enterprise / SOC 2 / ISO / PCI Ready"]

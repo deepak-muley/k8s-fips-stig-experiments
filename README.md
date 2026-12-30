@@ -37,7 +37,7 @@ flowchart TB
 | Directory / File | What's Inside |
 | :--- | :--- |
 | [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
-| [`docs/`](docs/) | **17 deep-dive guides** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), offensive/AI pentesting, cloud/distro matrix, roadmap, tools & references |
+| [`docs/`](docs/) | **18 deep-dive guides** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), offensive/AI pentesting, cloud/distro matrix, vendor pros/cons, roadmap, tools & references |
 | [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
 | [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
 | [`labs/`](labs/) | **8 hands-on labs**: Go/OpenSSL FIPS, hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, MITRE ATT&CK, Falco/Tetragon runtime, and AI/ML security |
@@ -63,10 +63,11 @@ flowchart TB
 11. [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md) — The standard open-source & enterprise tools you need to get there quickly
 12. [`docs/11-ai-ml-security-standards-and-k8s.md`](docs/11-ai-ml-security-standards-and-k8s.md) — Latest AI/ML, LLM & Agentic AI standards (NIST AI RMF/600-1/800-218A, ISO 42001, EU AI Act, MITRE ATLAS, OWASP LLM/Agentic Top 10, CSA AICM/MAESTRO) + GPU/K8s hardening
 13. [`docs/12-references-and-learning-resources.md`](docs/12-references-and-learning-resources.md) — Curated official portals, engineering blogs, KubeCon talks/videos, books, and interactive playgrounds
-14. [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) — Managed vs self-managed K8s FIPS/STIG/FedRAMP responsibility matrix (EKS GovCloud, AKS Gov, GKE Assured Workloads, OpenShift, RKE2, CAPI/`kubeadm`)
+14. [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) — Managed vs self-managed K8s FIPS/STIG/FedRAMP responsibility and out-of-the-box coverage matrix (EKS, AKS, GKE, GDC air-gapped, OpenShift, RKE2, UDS Core, NKP, VKS, CAPI/`kubeadm`)
 15. [`docs/14-post-quantum-cryptography-pqc.md`](docs/14-post-quantum-cryptography-pqc.md) — Post-Quantum Cryptography (**FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA, NSA CNSA 2.0, NIST IR 8547, CBOM**, Hybrid PQ TLS 1.3 & K8s migration roadmap)
 16. [`docs/15-k8s-official-security-concepts.md`](docs/15-k8s-official-security-concepts.md) — Official Kubernetes Security Concepts Companion (**4C's model, API server bypass risks, RBAC escalation footguns, Secrets `tmpfs` vs env vars, bound ServiceAccount tokens, Multi-Tenancy, PSP removal, Linux constraints & Windows nodes**)
 17. [`docs/16-offensive-testing-and-ai-pentesting.md`](docs/16-offensive-testing-and-ai-pentesting.md) — Continuous Offensive Validation, Purple Teaming & AI Pentesting (**OpenHack, ARTEX, Nuclei, OWASP ZAP, Stratus Red Team, Peirates, `garak`/`PyRIT`**, `CA-8`/PCI 11.4/DORA mapping & federal/GDPR LLM data-boundary guardrails)
+18. [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](docs/17-vendor-pros-cons-and-secure-platform-path.md) — Pros and cons of using a vendor and of each platform, plus the general path to a maximally secure Kubernetes platform for adopters and builders
 
 ---
 

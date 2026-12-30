@@ -10,7 +10,7 @@ FIPS 140-3. Post-Quantum Cryptography (**FIPS 203 ML-KEM, FIPS 204 ML-DSA, NSA C
 
 The secret nobody tells you up front? **You don't build 20 different security architectures.** Almost every global regulation maps back to one strong, layered engineering baseline.
 
-I built an open-source reference repository — **[k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)** — with **17 deep-dive guides**, a one-page TL;DR platform checklist, a custom **Go 1.24 FIPS & Post-Quantum (`ML-KEM` / `X25519MLKEM768`) inspector CLI**, **8 runnable labs**, and production RHEL/Ubuntu/kubeadm/Cluster API blueprints. Here is the high-level essence you can take away in five minutes.
+I built an open-source reference repository — **[k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)** — with **18 deep-dive guides**, a one-page TL;DR platform checklist, a custom **Go 1.24 FIPS & Post-Quantum (`ML-KEM` / `X25519MLKEM768`) inspector CLI**, **8 runnable labs**, and production RHEL/Ubuntu/kubeadm/Cluster API blueprints. Here is the high-level essence you can take away in five minutes.
 
 ---
 
@@ -86,6 +86,17 @@ Don't try to boil the ocean on Day 1. Sequence your roadmap:
 - Full **NIST SP 800-207 Zero Trust** (SPIFFE/SPIRE, strict L7 mTLS, TPM 2.0/Secure Boot attestation).
 - **SLSA Level 3+** hermetic builds, air-gapped private registries (Harbor + Zarf), Confidential GPUs / gVisor agent sandboxes, and automated **OSCAL / [FedRAMP 20x](https://www.fedramp.gov/20x/) / cATO** compliance.
 
+### Can a Vendor Do All of This for You?
+
+Not entirely. No platform reviewed ships this whole checklist enabled by default. Vendors cover most of the OS, runtime, and control-plane layers. Higher up, controls are usually opt-in, paid add-ons, or previews, and application security and authorization remain yours.
+
+- **[Google Distributed Cloud air-gapped](https://docs.cloud.google.com/distributed-cloud/hosted/docs/latest/gdcag/security)** has the most complete defaults, delivered as a turnkey private cloud.
+- **[Red Hat OpenShift](https://www.redhat.com/en/blog/announcing-red-hat-openshift-5)** offers the broadest self-managed catalog, with some pieces in extra subscriptions.
+- **[RKE2](https://docs.rke2.io/security/hardening_guide)** gives a hardened core that pairs well with **[UDS Core](https://docs.defenseunicorns.com/core/main/concepts/platform/security/)**.
+- **EKS, AKS, and GKE** let you inherit cloud authorizations, and you assemble the rest from their services.
+
+For most teams the best route is a supported platform plus an independently verified hardening layer. Define your target, pilot the full control set, codify the baseline, close the gaps, and keep validating. The repo has pros, cons, and a path for each vendor.
+
 ---
 
 ## 4. The Essential "First 6" Tools to Learn Quickly
@@ -126,7 +137,7 @@ Want to verify every control or go straight to the primary sources? Start here:
 
 ## 6. Try It Hands-On in 5 Minutes
 
-All **17 deep-dive guides** (including an official **Kubernetes Security Concepts** companion, a **Continuous Offensive Validation & AI Pentesting** guide covering OpenHack/ARTEX/Nuclei/Stratus Red Team, and a **Managed vs Self-Managed K8s FIPS/STIG matrix** across EKS GovCloud, AKS Gov, GKE, OpenShift, RKE2, and CAPI), the one-page **TL;DR Platform Checklist**, **8 runnable labs** (Go 1.24 `GODEBUG=fips140=only` + **FIPS 203 `ML-KEM` / Hybrid PQ TLS 1.3**, OpenSSL 3 FIPS, hardened Kind cluster, CEL/Kyverno, Falco/Tetragon runtime, SBOM/Cosign, and AI Pickle-vs-SafeTensors), plus production RHEL 9 / Ubuntu Pro / `kubeadm` / Cluster API blueprints are open-sourced here:
+All **18 deep-dive guides** (including an official **Kubernetes Security Concepts** companion, a **Continuous Offensive Validation & AI Pentesting** guide covering OpenHack/ARTEX/Nuclei/Stratus Red Team, a **Managed vs Self-Managed K8s FIPS/STIG matrix** across EKS, AKS, GKE, GDC air-gapped, OpenShift, RKE2, NKP, VKS, and CAPI, and a **vendor pros/cons guide**), the one-page **TL;DR Platform Checklist**, **8 runnable labs** (Go 1.24 `GODEBUG=fips140=only` + **FIPS 203 `ML-KEM` / Hybrid PQ TLS 1.3**, OpenSSL 3 FIPS, hardened Kind cluster, CEL/Kyverno, Falco/Tetragon runtime, SBOM/Cosign, and AI Pickle-vs-SafeTensors), plus production RHEL 9 / Ubuntu Pro / `kubeadm` / Cluster API blueprints are open-sourced here:
 
 👉 **GitHub Repository:** [https://github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)
 

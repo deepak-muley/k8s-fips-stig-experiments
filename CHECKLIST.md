@@ -178,5 +178,6 @@ make test-pqc
 ## Next Steps
 
 - New to the standards? Start with [`docs/00-standards-landscape.md`](docs/00-standards-landscape.md) and [`docs/08-certifications-and-regulations.md`](docs/08-certifications-and-regulations.md).
+- Choosing a platform? See what vendors cover in [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) and compare pros, cons, and paths in [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](docs/17-vendor-pros-cons-and-secure-platform-path.md).
 - Want to execute step-by-step? Follow [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](docs/09-security-roadmap-quick-wins-vs-long-term.md) and [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md).
 - Want hands-on proof right now? Run `make doctor && make test-fips-runtime && make scan-manifests`.

@@ -31,13 +31,15 @@ Verify current versions, deprecations, and enforcement dates for:
   - **NIST AI RMF (AI 100-1, AI 600-1)**, **NIST SP 800-218A**, **ISO/IEC 42001**
   - **MITRE ATLAS**, **OWASP Top 10 for LLM Applications**, **OWASP Agentic AI / MCP Security**
   - **CSA AICM / MAESTRO**, Sigstore `model-signing`, ML-BOM (CycloneDX / SPDX 3.0 AI), Confidential GPU / K8s AI tooling
+- **Kubernetes Vendors & Distributions**:
+  - Latest releases, FIPS 140-3 certificates, STIG coverage, default vs opt-in vs paid vs preview security features, deprecations, and FedRAMP/DoD IL scope for EKS, AKS, GKE, GDC air-gapped, OpenShift, RKE2, UDS Core, NKP, and VKS
 - **Essential Security Tools**:
   - Check for major changes, deprecations, or new de-facto tools across `trivy`, `kubescape`, `kube-bench`, `syft`, `cosign`, Kyverno, Cilium, Falco, Tetragon, OpenSCAP, Lula, Zarf, `modelscan`, and `garak`.
 
 ### 2. Update Repository Files Consistently
 Review and update (only where facts, versions, flags, or links actually changed):
 - `CHECKLIST.md` & `README.md`
-- All guides under `docs/00-*.md` through `docs/14-*.md` (especially `docs/12-references-and-learning-resources.md`, `docs/13-k8s-distros-and-cloud-fips-matrix.md`, and `docs/14-post-quantum-cryptography-pqc.md` for PQC/CNSA 2.0/OpenSSL 3.5+ updates)
+- All guides under `docs/00-*.md` through `docs/17-*.md` (especially `docs/12-references-and-learning-resources.md`, `docs/13-k8s-distros-and-cloud-fips-matrix.md`, `docs/17-vendor-pros-cons-and-secure-platform-path.md`, and `docs/14-post-quantum-cryptography-pqc.md` for PQC/CNSA 2.0/OpenSSL 3.5+ updates)
 - `tools/fips-inspector/` (Go version in `go.mod`, FIPS module version, approved TLS 1.2/1.3 cipher checks) and `tools/scripts/*.sh`
 - `labs/01-*` through `labs/08-*` (base image tags, Kubernetes API versions, Kind/kubeadm flags, Falco/Tetragon policies, AI manifests, `Dockerfile` versions)
 - `.github/workflows/ci.yml` (Action versions, Go version, Trivy/Gitleaks gates)
