@@ -110,6 +110,7 @@ You do not need to build security controls from scratch. This guide curates the 
 | **Lula** (Defense Unicorns) | Compliance-as-Code validating live Kubernetes resources directly against **NIST OSCAL** component definitions | Phase 3 | `lula validate -f oscal-component.yaml` |
 | **CINC Auditor (InSpec) + MITRE SAF / Heimdall** | Runs official **MITRE SAF** DISA STIG & CIS profiles and visualizes pass/fail compliance checklists (`.ckl` / HDF JSON) | Phase 2–3 | `cinc-auditor exec https://github.com/mitre/redhat-enterprise-linux-9-stig-baseline` |
 | **Fluent Bit / OpenTelemetry Collector + SIEM** | Ships K8s audit logs, `auditd`, and Falco alerts to Splunk, Elastic, Wazuh, or cloud SIEM with tamper-evident retention | Phase 1–2 | DaemonSet shipping `/var/log/kubernetes/audit/` |
+| **OpenHack / ARTEX / Nuclei / OWASP ZAP / Stratus Red Team** | Continuous offensive validation, AI pentesting (apps, APIs, K8s RBAC/cloud IAM graphs), DAST, and MITRE ATT&CK purple-teaming (`CA-8` / PCI 11.4 / DORA) | Phase 2–3 | Run strictly against authorized staging targets (use an in-boundary LLM for regulated AI pentests — see [`docs/16`](16-offensive-testing-and-ai-pentesting.md)) |
 
 ---
 

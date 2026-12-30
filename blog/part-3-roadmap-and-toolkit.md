@@ -33,7 +33,7 @@ In Parts 1 and 2, we mapped the standards and all 10 layers of a secure Kubernet
 - **Scan & Verify**: [`trivy`](https://trivy.dev/) (plus [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) + EPSS + VEX triage), [`kubescape`](https://kubescape.io/docs/), [`kube-bench`](https://github.com/aquasecurity/kube-bench), `testssl.sh`, [OpenSCAP (`oscap`)](https://www.open-scap.org/) / [Ubuntu USG (`usg`)](https://documentation.ubuntu.com/security/compliance/usg/), and our Go 1.24 `fips-inspector` CLI (FIPS + PQC `ML-KEM`).
 - **Policy & Supply Chain**: PSA, CEL `ValidatingAdmissionPolicy`, [Kyverno](https://kyverno.io/docs/) / Gatekeeper, `syft`, [`cosign`](https://docs.sigstore.dev/), `gitleaks`, Harbor, Zarf, and [SLSA](https://slsa.dev/).
 - **Zero Trust & Runtime**: [Cilium (IPSec + Hubble)](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/), Istio (FIPS), [SPIFFE/SPIRE](https://spiffe.io/docs/latest/spiffe-about/overview/), `cert-manager`, Vault/ESO, [Falco](https://falco.org/docs/), [Tetragon](https://tetragon.io/docs/), gVisor/Kata.
-- **AI Security & ATO Automation**: [SafeTensors](https://huggingface.co/docs/safetensors/index), `modelscan`, Sigstore `model-signing`, NVIDIA `garak` / Microsoft `PyRIT`, [MITRE SAF](https://saf.mitre.org/), Lula (OSCAL), and [FedRAMP 20x](https://www.fedramp.gov/20x/).
+- **AI Security, Offensive Validation & ATO Automation**: [SafeTensors](https://huggingface.co/docs/safetensors/index), `modelscan`, Sigstore `model-signing`, [NVIDIA `garak`](https://github.com/NVIDIA/garak) / [Microsoft `PyRIT`](https://github.com/Azure/PyRIT), scoped staging pentesting ([OpenHack](https://github.com/openhackai/OpenHack), [ARTEX](https://github.com/BaaRai/ARTEX), [Nuclei](https://github.com/projectdiscovery/nuclei), [Stratus Red Team](https://stratus-red-team.cloud/)), [MITRE SAF](https://saf.mitre.org/), Lula (OSCAL), and [FedRAMP 20x](https://www.fedramp.gov/20x/).
 
 ---
 
@@ -77,6 +77,6 @@ modelscan -p ./models/
 ---
 
 ### Grab the TL;DR Checklist & Runnable Labs
-Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **16 deep-dive guides** (including Official Kubernetes Security Concepts, Managed vs Self-Managed K8s FIPS comparisons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
+Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **17 deep-dive guides** (including Official Kubernetes Security Concepts, Offensive Validation / AI Pentesting, Managed vs Self-Managed K8s FIPS comparisons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
 
 👉 **GitHub Repository:** [https://github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)

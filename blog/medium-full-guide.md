@@ -10,7 +10,7 @@ FIPS 140-3. Post-Quantum Cryptography (**FIPS 203 ML-KEM, FIPS 204 ML-DSA, NSA C
 
 The secret nobody tells you up front? **You don't build 20 different security architectures.** Almost every global regulation maps back to one strong, layered engineering baseline.
 
-I built an open-source reference repository — **[k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)** — with **16 deep-dive guides**, a one-page TL;DR platform checklist, a custom **Go 1.24 FIPS & Post-Quantum (`ML-KEM` / `X25519MLKEM768`) inspector CLI**, **8 runnable labs**, and production RHEL/Ubuntu/kubeadm/Cluster API blueprints. Here is the high-level essence you can take away in five minutes.
+I built an open-source reference repository — **[k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)** — with **17 deep-dive guides**, a one-page TL;DR platform checklist, a custom **Go 1.24 FIPS & Post-Quantum (`ML-KEM` / `X25519MLKEM768`) inspector CLI**, **8 runnable labs**, and production RHEL/Ubuntu/kubeadm/Cluster API blueprints. Here is the high-level essence you can take away in five minutes.
 
 ---
 
@@ -98,7 +98,7 @@ If you want maximum leverage fast, start with these open-source standards:
 5. **PSA + [Kyverno](https://kyverno.io/docs/) / CEL** — Blocking insecure pods and unsigned images at admission.
 6. **[Falco](https://falco.org/docs/) / [Tetragon](https://tetragon.io/docs/)** — Real-time eBPF runtime threat detection and blocking.
 
-*(For OS/federal/AI/PQC depth, add **[OpenSCAP](https://www.open-scap.org/) / [Ubuntu USG](https://documentation.ubuntu.com/security/compliance/usg/)**, **[Cilium](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/)**, **[SPIRE](https://spiffe.io/docs/latest/spiffe-about/overview/)**, **Vault**, **`modelscan`**, **`garak`**, **Lula**, and our Go 1.24 **`fips-inspector`** CLI.)*
+*(For OS/federal/AI/PQC/offensive depth, add **[OpenSCAP](https://www.open-scap.org/) / [Ubuntu USG](https://documentation.ubuntu.com/security/compliance/usg/)**, **[Cilium](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/)**, **[SPIRE](https://spiffe.io/docs/latest/spiffe-about/overview/)**, **Vault**, **`modelscan`**, **`garak`**, **Lula**, continuous offensive/AI pentesting tools like **[OpenHack](https://github.com/openhackai/OpenHack)** / **[ARTEX](https://github.com/BaaRai/ARTEX)** / **[Nuclei](https://github.com/projectdiscovery/nuclei)** / **[Stratus Red Team](https://stratus-red-team.cloud/)** in authorized staging clusters, and our Go 1.24 **`fips-inspector`** CLI.)*
 
 ---
 
@@ -126,7 +126,7 @@ Want to verify every control or go straight to the primary sources? Start here:
 
 ## 6. Try It Hands-On in 5 Minutes
 
-All **16 deep-dive guides** (including an official **Kubernetes Security Concepts** companion covering the 4C's model, API server bypass risks, RBAC escalation footguns, Secrets `tmpfs` vs env vars & multi-tenancy, plus a **Managed vs Self-Managed K8s FIPS/STIG matrix** across EKS GovCloud, AKS Gov, GKE, OpenShift, RKE2, and CAPI), the one-page **TL;DR Platform Checklist**, **8 runnable labs** (Go 1.24 `GODEBUG=fips140=only` + **FIPS 203 `ML-KEM` / Hybrid PQ TLS 1.3**, OpenSSL 3 FIPS, hardened Kind cluster, CEL/Kyverno, Falco/Tetragon runtime, SBOM/Cosign, and AI Pickle-vs-SafeTensors), plus production RHEL 9 / Ubuntu Pro / `kubeadm` / Cluster API blueprints are open-sourced here:
+All **17 deep-dive guides** (including an official **Kubernetes Security Concepts** companion, a **Continuous Offensive Validation & AI Pentesting** guide covering OpenHack/ARTEX/Nuclei/Stratus Red Team, and a **Managed vs Self-Managed K8s FIPS/STIG matrix** across EKS GovCloud, AKS Gov, GKE, OpenShift, RKE2, and CAPI), the one-page **TL;DR Platform Checklist**, **8 runnable labs** (Go 1.24 `GODEBUG=fips140=only` + **FIPS 203 `ML-KEM` / Hybrid PQ TLS 1.3**, OpenSSL 3 FIPS, hardened Kind cluster, CEL/Kyverno, Falco/Tetragon runtime, SBOM/Cosign, and AI Pickle-vs-SafeTensors), plus production RHEL 9 / Ubuntu Pro / `kubeadm` / Cluster API blueprints are open-sourced here:
 
 👉 **GitHub Repository:** [https://github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)
 

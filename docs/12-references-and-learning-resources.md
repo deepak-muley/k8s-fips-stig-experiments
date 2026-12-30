@@ -34,6 +34,7 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 - **SLSA Framework**: [https://slsa.dev/](https://slsa.dev/)
 - **Sigstore / Cosign Documentation**: [https://docs.sigstore.dev/](https://docs.sigstore.dev/)
 - **CNCF Cloud Native Security Whitepaper**: [https://tag-security.cncf.io/](https://tag-security.cncf.io/)
+- **Offensive Validation & AI Pentesting Tools**: [OpenHack](https://github.com/openhackai/OpenHack) · [ARTEX](https://github.com/BaaRai/ARTEX) · [Nuclei](https://github.com/projectdiscovery/nuclei) · [OWASP ZAP](https://www.zaproxy.org/docs/) · [Stratus Red Team](https://stratus-red-team.cloud/) · [Peirates](https://github.com/inguardians/peirates) · [NVIDIA `garak`](https://github.com/NVIDIA/garak) · [Microsoft `PyRIT`](https://github.com/Azure/PyRIT)
 
 ### Global Certifications & Privacy Regulations
 - **FedRAMP Official Portal & FedRAMP 20x**: [https://www.fedramp.gov/](https://www.fedramp.gov/) · [https://www.fedramp.gov/20x/](https://www.fedramp.gov/20x/)
