@@ -30,10 +30,16 @@ In Parts 1 and 2, we mapped the standards and all 10 layers of a secure Kubernet
 ---
 
 ### The Standard Toolkit to Get There Quickly
-- **Scan & Verify**: `trivy` (plus CISA KEV + EPSS + VEX triage), `kubescape`, `kube-bench`, `testssl.sh`, OpenSCAP (`oscap`) / Ubuntu `usg`, and our Go 1.24 `fips-inspector` CLI (FIPS + PQC `ML-KEM`).
-- **Policy & Supply Chain**: PSA, CEL `ValidatingAdmissionPolicy`, Kyverno / Gatekeeper, `syft`, `cosign`, `gitleaks`, Harbor, Zarf.
-- **Zero Trust & Runtime**: Cilium (IPSec + Hubble), Istio (FIPS), SPIFFE/SPIRE, `cert-manager`, Vault/ESO, Falco, Tetragon, gVisor/Kata.
-- **AI Security**: `modelscan`, Sigstore `model-signing`, NVIDIA `garak` / Microsoft `PyRIT`, Presidio / NeMo Guardrails.
+- **Scan & Verify**: [`trivy`](https://trivy.dev/) (plus [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) + EPSS + VEX triage), [`kubescape`](https://kubescape.io/docs/), [`kube-bench`](https://github.com/aquasecurity/kube-bench), `testssl.sh`, [OpenSCAP (`oscap`)](https://www.open-scap.org/) / [Ubuntu USG (`usg`)](https://documentation.ubuntu.com/security/compliance/usg/), and our Go 1.24 `fips-inspector` CLI (FIPS + PQC `ML-KEM`).
+- **Policy & Supply Chain**: PSA, CEL `ValidatingAdmissionPolicy`, [Kyverno](https://kyverno.io/docs/) / Gatekeeper, `syft`, [`cosign`](https://docs.sigstore.dev/), `gitleaks`, Harbor, Zarf, and [SLSA](https://slsa.dev/).
+- **Zero Trust & Runtime**: [Cilium (IPSec + Hubble)](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/), Istio (FIPS), [SPIFFE/SPIRE](https://spiffe.io/docs/latest/spiffe-about/overview/), `cert-manager`, Vault/ESO, [Falco](https://falco.org/docs/), [Tetragon](https://tetragon.io/docs/), gVisor/Kata.
+- **AI Security & ATO Automation**: [SafeTensors](https://huggingface.co/docs/safetensors/index), `modelscan`, Sigstore `model-signing`, NVIDIA `garak` / Microsoft `PyRIT`, [MITRE SAF](https://saf.mitre.org/), Lula (OSCAL), and [FedRAMP 20x](https://www.fedramp.gov/20x/).
+
+---
+
+### Recommended Reading, Engineering Blogs & Conference Talks
+- **Deep-Dive Engineering Blogs**: [Chainguard Academy](https://edu.chainguard.dev/) (FIPS, SLSA, SBOMs) · [Defense Unicorns Blog](https://www.defenseunicorns.com/blog) (cATO, Zarf, DoD IL5/IL6) · [Sysdig / Falco Blog](https://sysdig.com/blog/) (ATT&CK runtime detection) · [Isovalent Blog](https://isovalent.com/blog/) (Cilium/Tetragon) · [Go Native FIPS Blog](https://go.dev/blog/fips140)
+- **Videos & Interactive Playgrounds**: [CNCF YouTube (KubeCon / CloudNativeSecurityCon)](https://www.youtube.com/@cncf) · [Isovalent YouTube](https://www.youtube.com/@isovalent) · [Kubernetes Goat](https://github.com/madhuakula/kubernetes-goat) · [Killercoda CKS Labs](https://killercoda.com/areas/kubernetes) · [Isovalent Interactive Labs](https://isovalent.com/labs/)
 
 ---
 

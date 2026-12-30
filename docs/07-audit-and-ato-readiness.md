@@ -126,3 +126,9 @@ Traditional 3-year paper ATOs cannot keep pace with Kubernetes releases. Modern 
 - **Immutable Infrastructure**: Rebuild hardened FIPS/STIG node images via CI (Packer / Image Builder + Cluster API) instead of SSH patching live nodes.
 - **GitOps Everything**: Store all cluster configs, NetworkPolicies, RBAC, and Kyverno policies in signed Git commits (Flux / Argo CD) for complete change auditability (`CM-3`).
 - **Automated OSCAL Verification**: Run **Lula** or **MITRE SAF** in CI/CD to continuously validate live cluster state against NIST 800-53 controls and emit machine-readable OSCAL Assessment Results.
+
+---
+
+## 11. Primary Official Sources & Evidence
+- **Federal Authorization & Controls**: [FedRAMP Portal](https://www.fedramp.gov/) · [FedRAMP 20x](https://www.fedramp.gov/20x/) · [NIST SP 800-53 Rev 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [NIST CSF 2.0](https://www.nist.gov/cyberframework) · [NIST CMVP](https://csrc.nist.gov/projects/cryptographic-module-validation-program)
+- **Vulnerability Triage & Compliance Automation**: [CISA KEV Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) · [CISA ZTMM](https://www.cisa.gov/zero-trust-maturity-model) · [MITRE SAF](https://saf.mitre.org/) · [Defense Unicorns Blog (cATO & Zarf)](https://www.defenseunicorns.com/blog)

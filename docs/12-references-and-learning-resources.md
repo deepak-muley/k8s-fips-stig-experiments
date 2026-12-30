@@ -6,21 +6,26 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 
 ## 1. Official Standards & Government Portals
 
-### Cryptography & FIPS
+### Cryptography, FIPS & Post-Quantum (PQC)
 - **NIST CMVP (Cryptographic Module Validation Program)**: [https://csrc.nist.gov/projects/cryptographic-module-validation-program](https://csrc.nist.gov/projects/cryptographic-module-validation-program) — Search active FIPS 140-3 validated modules and Security Policies.
-- **Go Native FIPS 140-3 Cryptography Docs**: [https://go.dev/doc/security/fips140](https://go.dev/doc/security/fips140) — Official guide to `GOFIPS140`, `GODEBUG=fips140=only`, and Go 1.24+ FIPS architecture.
+- **Go Native FIPS 140-3 Docs & Blog**: [https://go.dev/doc/security/fips140](https://go.dev/doc/security/fips140) · [https://go.dev/blog/fips140](https://go.dev/blog/fips140) · [`crypto/mlkem`](https://pkg.go.dev/crypto/mlkem) — Official guide to `GOFIPS140`, `GODEBUG=fips140=only`, and native FIPS 203 ML-KEM in Go 1.24+.
 - **OpenSSL 3 FIPS Module Guide**: [https://docs.openssl.org/master/man7/fips_module/](https://docs.openssl.org/master/man7/fips_module/) — Official OpenSSL 3 FIPS provider configuration & self-tests.
+- **NIST Post-Quantum Cryptography Standards**: [PQC Portal](https://csrc.nist.gov/projects/post-quantum-cryptography) · [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final) · [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final) · [FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final) · [NIST IR 8547 (Transition Timeline)](https://csrc.nist.gov/pubs/ir/8547/ipd)
 - **NSA CNSA 2.0 Advisory**: [https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/) — Post-quantum algorithm transition timelines.
+- **OWASP CycloneDX CBOM (Cryptographic Bill of Materials)**: [https://cyclonedx.org/capabilities/cbom/](https://cyclonedx.org/capabilities/cbom/) — Standard schema for cryptographic asset discovery and PQC migration tracking.
 - **NIST SP 800-52 Rev 2 (TLS Guidelines)**: [https://csrc.nist.gov/publications/detail/sp/800-52/rev-2/final](https://csrc.nist.gov/publications/detail/sp/800-52/rev-2/final)
 
-### Kubernetes & OS Hardening (DISA STIG, CIS, NSA/CISA, NIST)
+### Kubernetes & OS Hardening (DISA STIG, CIS, NSA/CISA, OpenSCAP, Ubuntu Pro/USG, NIST)
 - **DISA Cyber Exchange (STIG Library)**: [https://public.cyber.mil/stigs/](https://public.cyber.mil/stigs/) — Official Kubernetes STIG, RHEL 9 STIG, Ubuntu STIG, and Container Platform SRG downloads.
+- **OpenSCAP Official Portal**: [https://www.open-scap.org/](https://www.open-scap.org/) — SCAP 1.3 engine, XCCDF/OVAL docs, and ComplianceAsCode guides.
+- **Red Hat RHEL 9 Security Hardening Guide**: [https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index) — Official RHEL 9 FIPS 140-3, crypto-policies, SELinux, and OpenSCAP STIG docs.
+- **Ubuntu Pro, FIPS & Canonical USG Docs**: [Ubuntu Pro](https://ubuntu.com/pro) · [Ubuntu Pro FIPS Docs](https://documentation.ubuntu.com/security/compliance/fips/) · [Canonical USG Docs](https://documentation.ubuntu.com/security/compliance/usg/) — Official `pro enable fips-updates`, `usg audit`, `usg fix`, and tailoring file guides.
+- **MITRE Security Automation Framework (SAF)**: [https://saf.mitre.org/](https://saf.mitre.org/) — Automated STIG `.ckl` conversion, Heimdall dashboards, and OSCAL validation.
 - **CIS Benchmarks Portal**: [https://www.cisecurity.org/cis-benchmarks](https://www.cisecurity.org/cis-benchmarks) — Official CIS Kubernetes, Linux, and Docker/containerd Benchmarks.
 - **NSA & CISA Kubernetes Hardening Guide**: [https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF](https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF)
 - **Kubernetes Official Security Documentation**: [https://kubernetes.io/docs/concepts/security/](https://kubernetes.io/docs/concepts/security/) — Pod Security Standards, KMS v2, Audit Policy, ValidatingAdmissionPolicy, Security Checklist.
-- **NIST SP 800-53 Rev 5**: [https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
-- **NIST SP 800-190 (Container Security)**: [https://csrc.nist.gov/publications/detail/sp/800-190/final](https://csrc.nist.gov/publications/detail/sp/800-190/final)
-- **NIST SP 800-207 (Zero Trust Architecture)**: [https://csrc.nist.gov/publications/detail/sp/800-207/final](https://csrc.nist.gov/publications/detail/sp/800-207/final)
+- **NIST Frameworks**: [NIST SP 800-53 Rev 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · [NIST CSF 2.0](https://www.nist.gov/cyberframework) · [NIST SP 800-190 (Containers)](https://csrc.nist.gov/publications/detail/sp/800-190/final) · [NIST SP 800-207 (Zero Trust)](https://csrc.nist.gov/publications/detail/sp/800-207/final)
+- **CISA Operational Catalogs**: [CISA KEV Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) · [CISA Zero Trust Maturity Model (ZTMM)](https://www.cisa.gov/zero-trust-maturity-model)
 - **DoD Iron Bank (Registry1)**: [https://ironbank.dso.mil/](https://ironbank.dso.mil/) — Hardened DoD container images & build standards.
 
 ### Threat Frameworks & Supply Chain
@@ -31,7 +36,7 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 - **CNCF Cloud Native Security Whitepaper**: [https://tag-security.cncf.io/](https://tag-security.cncf.io/)
 
 ### Global Certifications & Privacy Regulations
-- **FedRAMP Official Portal**: [https://www.fedramp.gov/](https://www.fedramp.gov/)
+- **FedRAMP Official Portal & FedRAMP 20x**: [https://www.fedramp.gov/](https://www.fedramp.gov/) · [https://www.fedramp.gov/20x/](https://www.fedramp.gov/20x/)
 - **Common Criteria Portal (CCRA & NIAP)**: [https://www.commoncriteriaportal.org/](https://www.commoncriteriaportal.org/) & [https://www.niap-ccevs.org/](https://www.niap-ccevs.org/)
 - **EU GDPR Official Text**: [https://gdpr-info.eu/](https://gdpr-info.eu/)
 - **OECD CRS (Common Reporting Standard) Portal**: [https://www.oecd.org/en/topics/sub-issues/automatic-exchange-of-information.html](https://www.oecd.org/en/topics/sub-issues/automatic-exchange-of-information.html)
@@ -53,6 +58,8 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 - **CNCF Blog — Security Tag**: [https://www.cncf.io/blog/](https://www.cncf.io/blog/) — Deep dives on Kyverno, Falco, Cilium, SPIFFE/SPIRE, Kubescape, and Sigstore.
 - **Chainguard Academy / Blog**: [https://edu.chainguard.dev/](https://edu.chainguard.dev/) — Excellent deep technical articles on FIPS containers, Go FIPS, SLSA, SBOMs, distroless images, and CVE triage.
 - **Red Hat Security & OpenShift FIPS Blog**: [https://www.redhat.com/en/blog/channel/security](https://www.redhat.com/en/blog/channel/security) — Real-world RHEL 9 FIPS, OpenSSL 3, SELinux, and OpenSCAP STIG guidance.
+- **Canonical / Ubuntu Security Blog**: [https://canonical.com/blog/tag/security](https://canonical.com/blog/tag/security) — Official engineering posts on Ubuntu Pro FIPS 140-3, Canonical USG, AppArmor, and CIS/DISA STIG hardening.
+- **Cloudflare Post-Quantum Cryptography Blog**: [https://blog.cloudflare.com/tag/post-quantum/](https://blog.cloudflare.com/tag/post-quantum/) — Production deployment lessons for Hybrid PQ TLS 1.3 (`X25519MLKEM768`), MTU fragmentation, and PQC adoption metrics.
 - **Isovalent (Cilium / Tetragon) Blog**: [https://isovalent.com/blog/](https://isovalent.com/blog/) — Best technical explanations of eBPF networking, IPSec FIPS encryption, SPIRE mTLS, and Tetragon runtime enforcement.
 - **Sysdig / Falco Security Blog**: [https://sysdig.com/blog/](https://sysdig.com/blog/) — Real-world container attack analysis mapped to MITRE ATT&CK and Falco detection rules.
 - **Defense Unicorns Blog**: [https://www.defenseunicorns.com/blog](https://www.defenseunicorns.com/blog) — Practical DoD IL4–IL6, air-gapped Kubernetes (Zarf), cATO, and OSCAL (Lula) engineering.
@@ -65,9 +72,11 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 Search these official YouTube channels and conference tracks for up-to-date video sessions:
 - **CNCF YouTube Channel (KubeCon + CloudNativeCon & CloudNativeSecurityCon tracks)**: [https://www.youtube.com/@cncf](https://www.youtube.com/@cncf)
   - Recommended topics to search: *"Kubernetes FIPS 140-3"*, *"Zero Trust SPIFFE SPIRE Cilium"*, *"Securing AI/LLM Workloads on Kubernetes"*, *"ValidatingAdmissionPolicy CEL vs Kyverno"*, *"Tetragon eBPF Runtime Enforcement"*, *"SLSA & Sigstore Cosign"*.
-- **Black Hat / DEF CON Cloud Village Talks**: Practical offensive Kubernetes attack demos (RBAC escalation, container escapes, AI/MCP agent exploitation) that explain *why* hardening controls matter.
-- **MITRE SAF & OpenSCAP Workshops** (YouTube): Practical walkthroughs of generating STIG checklists (`.ckl`), Heimdall dashboards, and automated OSCAL compliance.
-- **Isovalent eBPF & Cilium Labs (YouTube)**: Visual deep dives into eBPF NetworkPolicies, Hubble, and Tetragon.
+- **Isovalent YouTube Channel (Cilium, Hubble & Tetragon)**: [https://www.youtube.com/@isovalent](https://www.youtube.com/@isovalent) — Visual deep dives into eBPF NetworkPolicies, IPSec encryption, Hubble, and Tetragon.
+- **Red Hat YouTube Channel**: [https://www.youtube.com/@RedHat](https://www.youtube.com/@RedHat) — RHEL 9 FIPS, OpenSCAP, SELinux, and OpenShift Compliance Operator demos.
+- **Canonical Ubuntu YouTube Channel**: [https://www.youtube.com/@Ubuntu](https://www.youtube.com/@Ubuntu) — Ubuntu Pro, FIPS 140-3, and Canonical USG (`usg`) hardening sessions.
+- **NIST Official YouTube Channel**: [https://www.youtube.com/@NIST](https://www.youtube.com/@NIST) — Official briefings on FIPS 140-3, Post-Quantum Cryptography (FIPS 203/204/205), Zero Trust, and NIST AI RMF.
+- **MITRE SAF & OpenSCAP Workshops**: [https://saf.mitre.org/](https://saf.mitre.org/) — Practical walkthroughs of generating STIG checklists (`.ckl`), Heimdall dashboards, and automated OSCAL compliance.
 
 ---
 

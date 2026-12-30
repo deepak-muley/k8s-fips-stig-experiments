@@ -144,6 +144,10 @@ Never edit the vendor SCAP DataStream directly. Instead, unselect Kubernetes-con
 | **Report Location** | Explicit `--results` (XML) & `--report` (HTML) paths | Default `/var/lib/usg/usg-report-*.html` & `usg-results-*.xml` |
 | **K8s Operator Integration** | Native on **OpenShift Compliance Operator**; Packer/Image Builder for CAPI/EKS/RKE2 | Packer/Image Builder for **CAPI / EKS / AKS / GKE / RKE2** Ubuntu Pro FIPS node images |
 
+**Primary Official Evidence & Documentation:**
+- [OpenSCAP Official Portal](https://www.open-scap.org/) · [Red Hat RHEL 9 Security Hardening Guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index) · [DISA Cyber Exchange STIG Library](https://public.cyber.mil/stigs/)
+- [Ubuntu Pro](https://ubuntu.com/pro) · [Canonical Ubuntu Pro FIPS Docs](https://documentation.ubuntu.com/security/compliance/fips/) · [Canonical USG (`usg`) Docs](https://documentation.ubuntu.com/security/compliance/usg/) · [MITRE SAF](https://saf.mitre.org/)
+
 ---
 
 ## 6. How to Run Automated Checks Locally

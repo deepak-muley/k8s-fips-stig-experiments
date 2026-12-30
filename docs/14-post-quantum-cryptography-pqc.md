@@ -98,3 +98,10 @@ make test-pqc
 ./bin/fips-inspector pqc cloudflare.com:443
 ./bin/fips-inspector pqc --insecure 127.0.0.1:6443
 ```
+
+---
+
+## 8. Primary Official Sources, Blogs & Evidence
+- **NIST Standards**: [NIST PQC Project](https://csrc.nist.gov/projects/post-quantum-cryptography) · [FIPS 203 (ML-KEM)](https://csrc.nist.gov/pubs/fips/203/final) · [FIPS 204 (ML-DSA)](https://csrc.nist.gov/pubs/fips/204/final) · [FIPS 205 (SLH-DSA)](https://csrc.nist.gov/pubs/fips/205/final) · [NIST IR 8547 (Transition Timeline)](https://csrc.nist.gov/pubs/ir/8547/ipd)
+- **National Security & CBOM**: [NSA CNSA 2.0 Post-Quantum Resources](https://www.nsa.gov/Cybersecurity/Post-Quantum-Cybersecurity-Resources/) · [OWASP CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/)
+- **Implementation Docs & Blogs**: [Go `crypto/mlkem`](https://pkg.go.dev/crypto/mlkem) · [Go Native FIPS 140-3](https://go.dev/doc/security/fips140) · [Cloudflare Post-Quantum Blog](https://blog.cloudflare.com/tag/post-quantum/) · [Filippo Valsorda's Crypto Blog](https://words.filippo.io/) · [NIST Official YouTube](https://www.youtube.com/@NIST)
