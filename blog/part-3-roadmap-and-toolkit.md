@@ -28,7 +28,7 @@ In Parts 1 and 2, we mapped the standards and all 10 layers of a secure Kubernet
 - Build **SLSA Level 3+** hermetic pipelines, air-gapped registries (**Harbor + Zarf**), Confidential GPUs / gVisor agent sandboxes, and automated **OSCAL / FedRAMP 20x / cATO** compliance (**Lula** / **MITRE SAF**).
 
 ### Buy or Build?
-No vendor delivers all of this out of the box. Managed clouds (EKS, AKS, GKE) give you inherited authorizations fastest. [GDC air-gapped](https://docs.cloud.google.com/distributed-cloud/hosted/docs/latest/gdcag/security) is the most complete turnkey option for classified sites. OpenShift has the broadest self-managed catalog, and [RKE2](https://docs.rke2.io/security/hardening_guide) with [UDS Core](https://docs.defenseunicorns.com/core/main/concepts/platform/security/) is a flexible defense-oriented stack. Whichever you pick, check whether each control is on by default, opt-in, paid, or in preview, then pilot the full set and codify your baseline.
+No vendor delivers all of this out of the box. Managed clouds (EKS, AKS, GKE) give you inherited authorizations fastest. [GDC air-gapped](https://docs.cloud.google.com/distributed-cloud/hosted/docs/latest/gdcag/security) is the most complete turnkey option for classified sites. OpenShift has the broadest self-managed catalog, and [RKE2](https://docs.rke2.io/security/hardening_guide) with [UDS Core](https://docs.defenseunicorns.com/core/main/concepts/platform/security/) is a flexible defense-oriented stack. Whichever you pick, check whether each control is on by default, opt-in, paid, or in preview, then pilot the full set and codify your baseline. Afterward, follow the vendor's security advisories to see which release fixes each CVE.
 
 ---
 
@@ -80,6 +80,6 @@ modelscan -p ./models/
 ---
 
 ### Grab the TL;DR Checklist & Runnable Labs
-Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **18 deep-dive guides** (including Official Kubernetes Security Concepts, Offensive Validation / AI Pentesting, Managed vs Self-Managed K8s FIPS comparisons, vendor pros/cons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
+Start auditing your platform today with the one-page **`CHECKLIST.md`**, all **20 deep-dive guides** (including Official Kubernetes Security Concepts, Offensive Validation / AI Pentesting, Managed vs Self-Managed K8s FIPS comparisons, vendor pros/cons & PQC readiness), **8 runnable labs**, production blueprints, GitHub Actions CI, and a reusable AI prompt to keep your security standards up to date:
 
 👉 **GitHub Repository:** [https://github.com/deepak-muley/k8s-fips-stig-experiments](https://github.com/deepak-muley/k8s-fips-stig-experiments)

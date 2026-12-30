@@ -266,7 +266,7 @@ flowchart LR
 - Which controls are on by default, and which need another license?
 - What are the active FIPS 140-3 certificate numbers, and which components fall outside them?
 - Which STIG or CIS version applies to this release, and what are the known exceptions?
-- What are the fix SLAs for critical CVEs, and how long is each release supported?
+- What are the fix SLAs for critical CVEs, and how long is each release supported? See [public advisories](18-vendor-security-advisories-and-cve-tracking.md) and [vendor fix policies](19-vendor-security-fix-policies-and-slas.md).
 - Do you publish SBOMs, VEX, signatures, and build provenance?
 - Does every security feature work disconnected and in my regulated region?
 - What access do your support staff and telemetry have?

@@ -34,6 +34,8 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 - **SLSA Framework**: [https://slsa.dev/](https://slsa.dev/)
 - **Sigstore / Cosign Documentation**: [https://docs.sigstore.dev/](https://docs.sigstore.dev/)
 - **CNCF Cloud Native Security Whitepaper**: [https://tag-security.cncf.io/](https://tag-security.cncf.io/)
+- **Vendor Security Advisories & CVE Feeds**: [`docs/18-vendor-security-advisories-and-cve-tracking.md`](18-vendor-security-advisories-and-cve-tracking.md)
+- **Vendor Security Fix Policies & SLAs**: [`docs/19-vendor-security-fix-policies-and-slas.md`](19-vendor-security-fix-policies-and-slas.md)
 - **Offensive Validation & AI Pentesting Tools**: [OpenHack](https://github.com/openhackai/OpenHack) · [ARTEX](https://github.com/BaaRai/ARTEX) · [Nuclei](https://github.com/projectdiscovery/nuclei) · [OWASP ZAP](https://www.zaproxy.org/docs/) · [Stratus Red Team](https://stratus-red-team.cloud/) · [Peirates](https://github.com/inguardians/peirates) · [NVIDIA `garak`](https://github.com/NVIDIA/garak) · [Microsoft `PyRIT`](https://github.com/Azure/PyRIT)
 
 ### Global Certifications & Privacy Regulations

@@ -4,7 +4,7 @@
 
 One of the first architectural decisions for federal or regulated teams is **which Kubernetes distribution or cloud service to run**. Compliance is always a shared responsibility. Even on a FedRAMP High managed service, you still own network policies, RBAC, secrets, your software supply chain, and application security.
 
-For pros and cons of each option and the path to a maximally secure platform, see [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](17-vendor-pros-cons-and-secure-platform-path.md).
+For pros and cons of each option and the path to a maximally secure platform, see [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](17-vendor-pros-cons-and-secure-platform-path.md). For security advisories and CVE fixes, see [`docs/18-vendor-security-advisories-and-cve-tracking.md`](18-vendor-security-advisories-and-cve-tracking.md). For fix policies and SLAs, see [`docs/19-vendor-security-fix-policies-and-slas.md`](19-vendor-security-fix-policies-and-slas.md).
 
 ---
 
