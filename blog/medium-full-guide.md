@@ -27,20 +27,40 @@ Stop treating every standard as an unrelated checklist. Organize them into four 
 
 ---
 
-## 2. The 10-Layer Mental Model (Where Each Standard Applies)
+## 2. The 10-Layer Mental Model — How Teams Achieve & Verify Each
 
-Hardening Pods while leaving `etcd` unencrypted or the host OS non-FIPS fails both attackers and auditors. Security must be applied across all 10 layers:
+Hardening Pods while leaving `etcd` unencrypted or the host OS non-FIPS fails both attackers and auditors. Security must be applied across all 10 layers — here is **what changes**, **how teams normally achieve it in production**, and **how to verify it using existing OSS CLIs**:
 
-1. **Hardware & Boot (L0)**: UEFI Secure Boot, TPM 2.0, LUKS disk encryption — and for sensitive AI models, Confidential VMs/GPUs (AMD SEV-SNP, Intel TDX, NVIDIA Confidential Computing).
+1. **Hardware & Boot (L0)**: UEFI Secure Boot, TPM 2.0, LUKS/KMS disk encryption — and Confidential VMs/GPUs (AMD SEV-SNP, Intel TDX, NVIDIA Confidential Computing) for sensitive AI models.
+   - *How it's achieved*: Cloud-managed KMS encrypted volumes + shielded/confidential VM instance types (or BIOS/UEFI + TPM + LUKS on bare metal via Terraform/CAPI machine templates).
+   - *Verify (OSS CLI)*: `mokutil --sb-state`, `ls -l /dev/tpm*`, `lsblk -f | grep -i crypt`.
 2. **Host Linux OS (L1)**: Kernel FIPS mode (`fips=1`), [OpenSSL 3 FIPS provider](https://docs.openssl.org/master/man7/fips_module/), DISA STIG / CIS via [OpenSCAP](https://www.open-scap.org/) ([RHEL 9 Hardening](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/index)) or [Ubuntu Pro FIPS](https://documentation.ubuntu.com/security/compliance/fips/) + [Canonical USG](https://documentation.ubuntu.com/security/compliance/usg/), SELinux/AppArmor enforcing, `auditd`, immutable golden node images.
+   - *How it's achieved*: Bake immutable golden AMIs/VM images in CI with **Packer / Kubernetes Image Builder** running `fips-mode-setup --enable` (RHEL 9) or `pro enable fips-updates && pro enable usg` (Ubuntu Pro) plus a **Kubernetes-tailored OpenSCAP/USG profile** (never SSH-patch live nodes).
+   - *Verify (OSS CLI)*: `cat /proc/sys/crypto/fips_enabled` (`1`), `openssl list -providers` (`fips`), `getenforce`/`aa-status`, `oscap xccdf eval --profile ...` or `sudo usg audit --tailoring-file k8s-stig.xml`.
 3. **Container Runtime (L2)**: FIPS-compiled `containerd`/`CRI-O`, `seccomp: RuntimeDefault`, User Namespaces, and `gVisor`/`Kata Containers` for untrusted multi-tenant or code-executing AI agents.
+   - *How it's achieved*: Ship vendor FIPS `containerd`/`CRI-O` packages inside the golden image with a hardened `/etc/containerd/config.toml` and deploy `gVisor`/`Kata` `RuntimeClass` nodes for untrusted workloads.
+   - *Verify (OSS CLI)*: `go version -m /usr/bin/containerd | grep -iE 'fips|boring'`, `stat -c "%a %U:%G" /run/containerd/containerd.sock`, `kubectl get runtimeclasses`.
 4. **Control Plane & `etcd` (L3)**: FIPS-built K8s binaries, `--anonymous-auth=false`, `--profiling=false`, FIPS TLS 1.2/1.3 ciphers, `etcd` encryption at rest (**KMS v2 + HSM**), and [Kubernetes Audit Policy](https://kubernetes.io/docs/concepts/security/).
+   - *How it's achieved*: Use a FIPS-capable cloud/distro (**EKS GovCloud, AKS Gov, OpenShift FIPS, RKE2**) or **Cluster API / `kubeadm`** templates with FIPS-built K8s/etcd images, `--encryption-provider-config` (KMS v2), and explicit `AuditPolicy` + TLS flags.
+   - *Verify (OSS CLI)*: `kube-bench run --targets master,etcd`, `kubescape scan framework nsa`, `testssl.sh https://<apiserver>:6443`, `kubectl auth can-i --as=system:anonymous get pods` (must be `no`).
 5. **Worker Nodes & `kubelet` (L4)**: Webhook authz, `readOnlyPort: 0`, `protectKernelDefaults: true`, automated TLS rotation, strict `0600` file permissions.
+   - *How it's achieved*: Baked via `KubeletConfiguration` in CAPI `KubeadmConfigTemplate` / EKS/AKS/RKE2 node config and enforced by golden-image file permissions.
+   - *Verify (OSS CLI)*: `kube-bench run --targets node`, `curl -sk https://<node-ip>:10250/pods` (must return `401 Unauthorized`).
 6. **Networking & Service Mesh (L5)**: Default-deny `NetworkPolicy` per namespace, block cloud IMDS (`169.254.169.254`), transparent CNI encryption ([Cilium IPSec AES-GCM](https://docs.cilium.io/en/stable/security/network/encryption-ipsec/) for FIPS — *not* WireGuard/ChaCha20!), and Zero Trust mTLS with [SPIFFE/SPIRE](https://spiffe.io/docs/latest/spiffe-about/overview/).
+   - *How it's achieved*: Install **Cilium** (with `--set encryption.type=ipsec`) or **Calico**, apply GitOps default-deny `NetworkPolicy` templates per namespace, automate TLS via **`cert-manager`**, and layer **Istio FIPS / Cilium + SPIRE** for L7 mTLS.
+   - *Verify (OSS CLI)*: `kubectl get networkpolicies -A`, `cilium status --verbose` (check IPSec), `hubble observe --verdict DROPPED`, `testssl.sh https://<ingress>:443`.
 7. **Admission Control & Runtime Detection (L6)**: Pod Security Admission (`enforce: restricted`), native CEL `ValidatingAdmissionPolicy`, [Kyverno](https://kyverno.io/docs/)/Gatekeeper (including [Cosign](https://docs.sigstore.dev/) signature checks), and [Falco](https://falco.org/docs/)/[Tetragon](https://tetragon.io/docs/) mapped to MITRE ATT&CK.
+   - *How it's achieved*: Label namespaces for PSA (`warn` -> `enforce`), deploy CEL `ValidatingAdmissionPolicy` + Kyverno `ClusterPolicy` via GitOps, and run **Falco** or **Tetragon** DaemonSets with MITRE ATT&CK rules.
+   - *Verify (OSS CLI)*: `kubectl get ns --show-labels | grep pod-security`, `kubectl get validatingadmissionpolicies,clusterpolicies`, `tetra getevents -o compact` (or `kubectl logs -n falco -l app.kubernetes.io/name=falco`).
 8. **Supply Chain & AI Models (L7)**: Minimal Distroless/Chainguard/Iron Bank images pinned by `@sha256:`, SBOMs (`syft`), ML-BOMs, CVE gates ([Trivy](https://trivy.dev/)), Cosign/Sigstore signing, and **[SafeTensors](https://huggingface.co/docs/safetensors/index)** (banning untrusted Python Pickle `.pkl`/`.pt` weights).
-9. **Applications & AI Workloads (L8)**: `runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL` capabilities, `automountServiceAccountToken: false`, external secrets (Vault/ESO), app-level FIPS ([Go 1.24 native FIPS 140-3](https://go.dev/doc/security/fips140) `GOFIPS140=v1.0.0` + `GODEBUG=fips140=only`, OpenSSL 3 FIPS, Java BCFIPS), GDPR crypto-shredding, and LLM prompt/PII guardrails.
+   - *How it's achieved*: Standardized CI pipeline (GitHub Actions/GitLab/Tekton) using multi-stage Distroless/UBI builds, generating SBOMs (`syft`), gating CVEs (`trivy`), signing digests (`cosign`), and mirroring into a private **Harbor** registry.
+   - *Verify (OSS CLI)*: `trivy image --severity HIGH,CRITICAL <img@sha256:...>`, `syft <img@sha256:...> -o spdx-json`, `cosign verify <img@sha256:...>`, `gitleaks detect`, `modelscan -p ./models/`.
+9. **Applications & AI Workloads (L8)**: `runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL` capabilities, `automountServiceAccountToken: false`, external secrets (Vault/ESO), app-level FIPS ([Go 1.24 native FIPS 140-3](https://go.dev/doc/security/fips140) `GOFIPS140=v1.0.0` + `GODEBUG=fips140=only`, OpenSSL 3 FIPS, Java BCFIPS), Post-Quantum Hybrid TLS (`X25519MLKEM768`), GDPR crypto-shredding, and LLM prompt/PII guardrails.
+   - *How it's achieved*: Bake hardened `securityContext` into shared Helm/Kustomize templates, inject secrets via **Vault + External Secrets Operator**, compile/run apps against FIPS crypto modules, and route LLM calls through guardrail proxies.
+   - *Verify (OSS CLI)*: `trivy config --severity HIGH,CRITICAL ./manifests/`, `kubescape scan framework nsa ./manifests/`, `go version -m ./app` + `GODEBUG=fips140=only ./app`, `openssl s_client -connect host:443 -groups X25519MLKEM768`, `garak` (LLM red-teaming).
 10. **Observability & ConMon (L9)**: Off-cluster tamper-evident SIEM, continuous scanning (`trivy-operator`, [Kubescape](https://kubescape.io/docs/)), and [MITRE SAF](https://saf.mitre.org/) / OSCAL automated evidence.
+    - *How it's achieved*: Run Fluent Bit / OpenTelemetry Collector shipping K8s audit, `auditd`, and Falco logs to an immutable SIEM inside the Authorization Boundary, plus **Trivy Operator** and **Lula / MITRE SAF** for continuous compliance reporting.
+    - *Verify (OSS CLI)*: `kubectl get vulnerabilityreports,configauditreports -A`, `trivy k8s --report summary cluster`, `lula validate -f oscal-component.yaml`, `cinc-auditor exec ...`.
 
 ---
 

@@ -113,6 +113,23 @@ You do not need to build security controls from scratch. This guide curates the 
 
 ---
 
+## 10. Quick Reference: How Teams Achieve Each Control & Verify With OSS CLIs
+
+| Security Domain | How Teams Normally Achieve It | Verify With Existing OSS CLI(s) |
+| :--- | :--- | :--- |
+| **OS FIPS 140-3 & DISA STIG** | Bake immutable **RHEL 9** or **Ubuntu Pro** golden AMIs/VMs via Packer/Image Builder + K8s-tailored OpenSCAP/USG profile | `cat /proc/sys/crypto/fips_enabled`, `openssl list -providers`, `oscap xccdf eval --tailoring-file ...` or `sudo usg audit --tailoring-file ...` |
+| **FIPS Binaries & App Crypto** | Use FIPS-built K8s/containerd/Envoy binaries; compile Go 1.24+ with `GOFIPS140=v1.0.0` (`GODEBUG=fips140=only`), Python/Node on OpenSSL 3 FIPS, Java BCFIPS | `go version -m <bin> \| grep -iE 'fips\|boring'`, `GODEBUG=fips140=only ./app`, `./bin/fips-inspector binary <bin>` |
+| **Control Plane, `etcd` & Kubelet** | Managed GovCloud (EKS/AKS Gov) or FIPS distros (OpenShift/RKE2/CAPI `kubeadm`) with KMS v2 encryption, Audit Policy, `anonymous-auth=false`, `readOnlyPort: 0` | `kube-bench run --targets master,etcd,node`, `kubescape scan framework nsa`, `kubectl auth can-i --as=system:anonymous get pods`, `curl -sk https://<node>:10250/pods` |
+| **TLS 1.2/1.3 & Post-Quantum (PQC)** | Configure FIPS TLS ciphers on API/Ingress/Mesh, upgrade at-rest to AES-256, enable Hybrid PQ TLS 1.3 (`X25519MLKEM768`) & generate a CBOM | `testssl.sh https://<host>:443`, `openssl s_client -connect <host>:443 -groups X25519MLKEM768`, `./bin/fips-inspector pqc <host>:443` |
+| **Zero Trust Network & FIPS CNI** | Deploy **Cilium IPSec (AES-GCM)** or Calico IPSec, GitOps default-deny `NetworkPolicy` per namespace, block IMDS (`169.254.169.254`), add `cert-manager` + SPIRE | `kubectl get networkpolicies -A`, `cilium status --verbose`, `hubble observe --verdict DROPPED`, `spire-server entry show` |
+| **Admission & Pod Security** | Namespace PSA (`warn` -> `enforce: restricted`), native CEL `ValidatingAdmissionPolicy`, Kyverno/Gatekeeper Cosign enforcement | `kubectl get ns --show-labels \| grep pod-security`, `kubectl get validatingadmissionpolicies,clusterpolicies`, `trivy config ./manifests/` |
+| **Supply Chain, SBOM & Signing** | Multi-stage Distroless/Chainguard/UBI CI builds pinning `@sha256:`, generating `syft` SBOMs, gating CVEs with `trivy` + KEV, signing with `cosign` -> Harbor | `trivy image --severity HIGH,CRITICAL <img@digest>`, `syft <img@digest> -o spdx-json`, `cosign verify <img@digest>`, `gitleaks detect` |
+| **Runtime Detection & Sandboxing** | Deploy **Falco** or **Tetragon** DaemonSets with MITRE ATT&CK rules; isolate untrusted/AI-agent pods on **gVisor**/**Kata** `RuntimeClass` | `kubectl logs -n falco -l app.kubernetes.io/name=falco`, `tetra getevents -o compact`, `kubectl get runtimeclasses` |
+| **AI / ML & LLM Security** | Enforce **SafeTensors** (ban Pickle), scan models in CI, isolate GPU/RAG namespaces with strict egress `NetworkPolicy`, add LLM guardrails | `modelscan -p ./models/`, `model_signing verify ./models/`, `garak --model_type ... --probes promptinject` |
+| **Continuous Compliance & ATO** | Ship K8s audit + `auditd` + Falco to an off-cluster SIEM inside the boundary; run Trivy Operator + OSCAL/STIG automation in CI | `kubectl get vulnerabilityreports,configauditreports -A`, `trivy k8s --report summary cluster`, `lula validate -f oscal-component.yaml`, `cinc-auditor exec ...` |
+
+---
+
 ## Your "First 6 Tools" Cheat Sheet
 
 If you only learn **six tools this week** to get 80% of the way there fast:

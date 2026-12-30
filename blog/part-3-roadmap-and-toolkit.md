@@ -37,6 +37,39 @@ In Parts 1 and 2, we mapped the standards and all 10 layers of a secure Kubernet
 
 ---
 
+### Copy-Paste OSS CLI Verification Cheat Sheet
+You don't need proprietary scanners to prove compliance — here is how engineers verify each domain with existing open-source CLIs:
+
+```bash
+# 1. Host OS FIPS & DISA STIG (RHEL 9 / Ubuntu Pro)
+cat /proc/sys/crypto/fips_enabled && openssl list -providers
+oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_stig --tailoring-file k8s-stig.xml /usr/share/xml/scap/ssg/content/ssg-rhel9-ds.xml
+sudo usg audit --tailoring-file /etc/usg/k8s-stig-tailoring.xml
+
+# 2. Cluster CIS, NSA/CISA, MITRE ATT&CK & RBAC
+kube-bench run --targets master,node,etcd,policies
+kubescape scan framework nsa && kubescape scan framework mitre
+kubectl who-can get secrets -A && kubectl auth can-i --as=system:anonymous get pods
+
+# 3. Binary FIPS, TLS 1.2/1.3 & Post-Quantum Hybrid TLS (ML-KEM)
+go version -m /usr/bin/kube-apiserver | grep -iE 'fips|boring'
+testssl.sh https://<apiserver-or-ingress>:443
+openssl s_client -connect cloudflare.com:443 -groups X25519MLKEM768 </dev/null
+
+# 4. Supply Chain: CVEs, Manifests, SBOM, Signing & Secrets
+trivy image --severity HIGH,CRITICAL <image@sha256:...>
+trivy config --severity HIGH,CRITICAL ./manifests/
+syft <image@sha256:...> -o spdx-json=sbom.json && cosign verify <image@sha256:...>
+gitleaks detect --source .
+
+# 5. Zero Trust Networking, Runtime & AI Model Safety
+kubectl get networkpolicies -A && cilium status --verbose
+tetra getevents -o compact
+modelscan -p ./models/
+```
+
+---
+
 ### Recommended Reading, Engineering Blogs & Conference Talks
 - **Deep-Dive Engineering Blogs**: [Chainguard Academy](https://edu.chainguard.dev/) (FIPS, SLSA, SBOMs) · [Defense Unicorns Blog](https://www.defenseunicorns.com/blog) (cATO, Zarf, DoD IL5/IL6) · [Sysdig / Falco Blog](https://sysdig.com/blog/) (ATT&CK runtime detection) · [Isovalent Blog](https://isovalent.com/blog/) (Cilium/Tetragon) · [Go Native FIPS Blog](https://go.dev/blog/fips140)
 - **Videos & Interactive Playgrounds**: [CNCF YouTube (KubeCon / CloudNativeSecurityCon)](https://www.youtube.com/@cncf) · [Isovalent YouTube](https://www.youtube.com/@isovalent) · [Kubernetes Goat](https://github.com/madhuakula/kubernetes-goat) · [Killercoda CKS Labs](https://killercoda.com/areas/kubernetes) · [Isovalent Interactive Labs](https://isovalent.com/labs/)
