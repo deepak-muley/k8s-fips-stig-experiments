@@ -5,7 +5,7 @@ BIN_DIR := bin
 FIPS_INSPECTOR := $(BIN_DIR)/fips-inspector
 FIPS_INSPECTOR_FIPS := $(BIN_DIR)/fips-inspector-fips
 
-.PHONY: help doctor build-tools build-tools-fips test-fips-runtime lab-fips \
+.PHONY: help doctor build-tools build-tools-fips test-fips-runtime test-pqc lab-fips \
 	lab-kind-baseline lab-kind-hardened lab-kind-delete \
 	scan-manifests scan-cluster check-os lab-supply-chain lab-ai-demo verify clean
 
@@ -44,7 +44,11 @@ test-fips-runtime: build-tools build-tools-fips ## Run fips-inspector in standar
 	./$(FIPS_INSPECTOR) binary ./$(FIPS_INSPECTOR)
 	./$(FIPS_INSPECTOR) binary ./$(FIPS_INSPECTOR_FIPS)
 
-lab-fips: test-fips-runtime ## Run Lab 01 Go native FIPS demo (see labs/01-fips-go-and-openssl/README.md for Docker OpenSSL/BoringCrypto labs)
+test-pqc: build-tools-fips ## Run FIPS 203 Post-Quantum ML-KEM-768/1024 self-tests under GODEBUG=fips140=only
+	@printf "\n=== Post-Quantum Cryptography (FIPS 203 ML-KEM) under GODEBUG=fips140=only ===\n"
+	GODEBUG=fips140=only ./$(FIPS_INSPECTOR_FIPS) pqc
+
+lab-fips: test-fips-runtime test-pqc ## Run Lab 01 Go native FIPS + PQC ML-KEM demos (see labs/01-fips-go-and-openssl/README.md for Docker labs)
 	@printf "\nRun Docker OpenSSL 3 FIPS & BoringCrypto labs with:\n"
 	@echo "  cd labs/01-fips-go-and-openssl && ./run-docker-labs.sh"
 
@@ -90,6 +94,7 @@ verify: build-tools build-tools-fips ## Verify Go tools, shell script syntax, AI
 	@echo "=== Running Go unit tests ==="
 	cd tools/fips-inspector && go test -v ./...
 	@$(MAKE) test-fips-runtime
+	@$(MAKE) test-pqc
 	@$(MAKE) lab-ai-demo
 	@$(MAKE) scan-manifests
 

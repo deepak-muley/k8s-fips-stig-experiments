@@ -32,6 +32,7 @@ jobs:
           ./bin/fips-inspector runtime
           GODEBUG=fips140=on ./bin/fips-inspector-fips runtime
           GODEBUG=fips140=only ./bin/fips-inspector-fips runtime
+          GODEBUG=fips140=only ./bin/fips-inspector-fips pqc
           ./bin/fips-inspector binary ./bin/fips-inspector
           ./bin/fips-inspector binary ./bin/fips-inspector-fips
 

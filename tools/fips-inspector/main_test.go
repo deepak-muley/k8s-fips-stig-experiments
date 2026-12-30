@@ -7,7 +7,7 @@ import (
 )
 
 func TestApprovedCryptoSelfTestsPass(t *testing.T) {
-	for _, res := range []cryptoTestResult{testSHA256(), testAES256GCMRandomNonce(), testECDSAP384()} {
+	for _, res := range []cryptoTestResult{testSHA256(), testAES256GCMRandomNonce(), testECDSAP384(), testMLKEM768(), testMLKEM1024()} {
 		if !res.Executed {
 			t.Errorf("expected FIPS-approved algorithm %s to succeed, got: %s", res.Name, res.Detail)
 		}

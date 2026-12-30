@@ -158,6 +158,22 @@ GODEBUG=fips140=only ./bin/fips-inspector-fips runtime
 
 ---
 
+## Post-Quantum Cryptography (PQC & Crypto-Agility — Future-Proofing 2026–2035)
+
+- [ ] `[P1]` Upgrade all symmetric encryption at rest (`etcd` KMS v2, LUKS, PVs, backups, IPSec CNI) from AES-128 to **AES-256** and hashes to **SHA-384/512** (already quantum-resistant against Grover's algorithm).
+- [ ] `[P1]` Generate a **Cryptographic Bill of Materials (CBOM)** (CycloneDX 1.6 CBOM) inventorying every cert, cipher, KMS key, and crypto library across your clusters (OMB M-23-02).
+- [ ] `[P1]` Automate 100% of certificate rotation (`cert-manager` + Vault + SPIRE) so algorithm changes require zero manual toil (crypto-agility).
+- [ ] `[P1]` Enable **Hybrid Post-Quantum TLS 1.3** (`X25519MLKEM768` / `SecP256r1MLKEM768`) on Ingress/Gateway and Go 1.24+ services to block "Harvest Now, Decrypt Later" attacks, and test firewall/middlebox MTU handling for larger `ClientHello` packets.
+- [ ] `[P2]` Track **FIPS 203 (ML-KEM)**, **FIPS 204 (ML-DSA)**, **FIPS 205 (SLH-DSA)**, and **SP 800-208 (LMS/XMSS)** adoption across OS (OpenSSL 3.5+), service mesh, PKI, and container/firmware signing to meet **NSA CNSA 2.0 (2026–2033)** and **NIST IR 8547 (2030/2035)** timelines.
+
+**Verify:**
+```bash
+make test-pqc
+./bin/fips-inspector pqc <ingress-or-apiserver-host>:443
+```
+
+---
+
 ## Next Steps
 
 - New to the standards? Start with [`docs/00-standards-landscape.md`](docs/00-standards-landscape.md) and [`docs/08-certifications-and-regulations.md`](docs/08-certifications-and-regulations.md).

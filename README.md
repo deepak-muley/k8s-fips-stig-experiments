@@ -37,7 +37,7 @@ flowchart TB
 | Directory / File | What's Inside |
 | :--- | :--- |
 | [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
-| [`docs/`](docs/) | **14 deep-dive guides** covering every standard, certification, regulation, AI security, cloud/distro matrix, roadmap, tools & references |
+| [`docs/`](docs/) | **15 deep-dive guides** covering every standard, certification, regulation, AI security, Post-Quantum Crypto (PQC), cloud/distro matrix, roadmap, tools & references |
 | [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
 | [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
 | [`labs/`](labs/) | **8 hands-on labs**: Go/OpenSSL FIPS, hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, MITRE ATT&CK, Falco/Tetragon runtime, and AI/ML security |
@@ -64,6 +64,7 @@ flowchart TB
 12. [`docs/11-ai-ml-security-standards-and-k8s.md`](docs/11-ai-ml-security-standards-and-k8s.md) — Latest AI/ML, LLM & Agentic AI standards (NIST AI RMF/600-1/800-218A, ISO 42001, EU AI Act, MITRE ATLAS, OWASP LLM/Agentic Top 10, CSA AICM/MAESTRO) + GPU/K8s hardening
 13. [`docs/12-references-and-learning-resources.md`](docs/12-references-and-learning-resources.md) — Curated official portals, engineering blogs, KubeCon talks/videos, books, and interactive playgrounds
 14. [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) — Managed vs self-managed K8s FIPS/STIG/FedRAMP responsibility matrix (EKS GovCloud, AKS Gov, GKE Assured Workloads, OpenShift, RKE2, CAPI/`kubeadm`)
+15. [`docs/14-post-quantum-cryptography-pqc.md`](docs/14-post-quantum-cryptography-pqc.md) — Post-Quantum Cryptography (**FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA, NSA CNSA 2.0, NIST IR 8547, CBOM**, Hybrid PQ TLS 1.3 & K8s migration roadmap)
 
 ---
 

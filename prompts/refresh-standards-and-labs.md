@@ -37,7 +37,7 @@ Verify current versions, deprecations, and enforcement dates for:
 ### 2. Update Repository Files Consistently
 Review and update (only where facts, versions, flags, or links actually changed):
 - `CHECKLIST.md` & `README.md`
-- All guides under `docs/00-*.md` through `docs/13-*.md` (especially `docs/12-references-and-learning-resources.md` for dead links and `docs/13-k8s-distros-and-cloud-fips-matrix.md` for cloud/distro updates)
+- All guides under `docs/00-*.md` through `docs/14-*.md` (especially `docs/12-references-and-learning-resources.md`, `docs/13-k8s-distros-and-cloud-fips-matrix.md`, and `docs/14-post-quantum-cryptography-pqc.md` for PQC/CNSA 2.0/OpenSSL 3.5+ updates)
 - `tools/fips-inspector/` (Go version in `go.mod`, FIPS module version, approved TLS 1.2/1.3 cipher checks) and `tools/scripts/*.sh`
 - `labs/01-*` through `labs/08-*` (base image tags, Kubernetes API versions, Kind/kubeadm flags, Falco/Tetragon policies, AI manifests, `Dockerfile` versions)
 - `.github/workflows/ci.yml` (Action versions, Go version, Trivy/Gitleaks gates)
