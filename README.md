@@ -37,11 +37,12 @@ flowchart TB
 | Directory / File | What's Inside |
 | :--- | :--- |
 | [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
-| [`docs/`](docs/) | **13 deep-dive guides** covering every standard, certification, regulation, AI security, roadmap, tools & references |
+| [`docs/`](docs/) | **14 deep-dive guides** covering every standard, certification, regulation, AI security, cloud/distro matrix, roadmap, tools & references |
 | [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
 | [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
-| [`labs/`](labs/) | **6 hands-on labs**: Go 1.24 & OpenSSL 3 FIPS, baseline vs hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, and MITRE ATT&CK scenarios |
+| [`labs/`](labs/) | **8 hands-on labs**: Go/OpenSSL FIPS, hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, MITRE ATT&CK, Falco/Tetragon runtime, and AI/ML security |
 | [`blueprints/`](blueprints/) | Production hardening blueprints for **RHEL 9**, **Ubuntu Pro FIPS**, `containerd`, **`kubeadm`**, and **Cluster API (CAPI)** |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Automated **GitHub Actions CI** running Go 1.24 FIPS enforcement tests, Trivy manifest gates, shell checks & Gitleaks |
 | [`blog/`](blog/) | **Medium-ready blog posts** (1 unified overview article + a 3-part series with publishing notes) |
 | [`prompts/`](prompts/) | **Reusable AI maintenance prompt** ([`prompts/refresh-standards-and-labs.md`](prompts/refresh-standards-and-labs.md)) to keep all docs and labs current |
 
@@ -62,6 +63,7 @@ flowchart TB
 11. [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md) — The standard open-source & enterprise tools you need to get there quickly
 12. [`docs/11-ai-ml-security-standards-and-k8s.md`](docs/11-ai-ml-security-standards-and-k8s.md) — Latest AI/ML, LLM & Agentic AI standards (NIST AI RMF/600-1/800-218A, ISO 42001, EU AI Act, MITRE ATLAS, OWASP LLM/Agentic Top 10, CSA AICM/MAESTRO) + GPU/K8s hardening
 13. [`docs/12-references-and-learning-resources.md`](docs/12-references-and-learning-resources.md) — Curated official portals, engineering blogs, KubeCon talks/videos, books, and interactive playgrounds
+14. [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) — Managed vs self-managed K8s FIPS/STIG/FedRAMP responsibility matrix (EKS GovCloud, AKS Gov, GKE Assured Workloads, OpenShift, RKE2, CAPI/`kubeadm`)
 
 ---
 
@@ -96,6 +98,8 @@ make check-os
 | [Lab 04](labs/04-network-zero-trust/README.md) | Zero Trust Default-Deny `NetworkPolicy` & DNS/App Least Privilege | `labs/04-network-zero-trust/test-connectivity.sh` |
 | [Lab 05](labs/05-supply-chain-sbom-cosign/README.md) | Distroless Build, Syft SBOM, Trivy Scan & Cosign Sign/Verify | `make lab-supply-chain` |
 | [Lab 06](labs/06-mitre-attack-scenarios/README.md) | MITRE ATT&CK Misconfigurations vs Remediations (Safe Static Lab) | `make scan-manifests` |
+| [Lab 07](labs/07-runtime-falco-tetragon/README.md) | Runtime Threat Detection & Blocking (Falco Rules + Tetragon eBPF) | Apply rules in `labs/07-runtime-falco-tetragon/` |
+| [Lab 08](labs/08-ai-ml-security/README.md) | AI/ML & Agentic Security (Pickle vs SafeTensors, gVisor, GPU Quota & Egress) | `make lab-ai-demo` & `make scan-manifests` |
 
 ---
 

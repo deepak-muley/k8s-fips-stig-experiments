@@ -7,7 +7,7 @@ FIPS_INSPECTOR_FIPS := $(BIN_DIR)/fips-inspector-fips
 
 .PHONY: help doctor build-tools build-tools-fips test-fips-runtime lab-fips \
 	lab-kind-baseline lab-kind-hardened lab-kind-delete \
-	scan-manifests scan-cluster check-os lab-supply-chain verify clean
+	scan-manifests scan-cluster check-os lab-supply-chain lab-ai-demo verify clean
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -71,11 +71,16 @@ scan-manifests: ## Run static security checks (trivy & kubescape) against lab ma
 	trivy config --severity HIGH,CRITICAL labs/06-mitre-attack-scenarios/manifests/remediated
 	@printf "\n=== Trivy Config Scan: Lab 03 Compliant Pod ===\n"
 	trivy config --severity HIGH,CRITICAL labs/03-policy-and-admission/workloads/good-pod.yaml
+	@printf "\n=== Trivy Config Scan: Lab 08 Hardened AI Workload Manifests ===\n"
+	trivy config --severity HIGH,CRITICAL labs/08-ai-ml-security/manifests
 
 lab-supply-chain: ## Run Lab 05 Supply Chain lab (hardened Docker build, Syft SBOM, Trivy scan, Cosign sign/verify)
 	bash labs/05-supply-chain-sbom-cosign/run-lab.sh
 
-verify: build-tools build-tools-fips ## Verify Go tools, shell script syntax, and static manifest scans
+lab-ai-demo: ## Run Lab 08 safe Pickle vs SafeTensors AI security demonstration
+	python3 labs/08-ai-ml-security/pickle-vs-safetensors-demo.py
+
+verify: build-tools build-tools-fips ## Verify Go tools, shell script syntax, AI demo, and static manifest scans
 	@echo "=== Syntax-checking all shell scripts ==="
 	@for s in tools/scripts/*.sh labs/*/*.sh blueprints/os-hardening/*.sh; do \
 		if [ -f "$$s" ]; then \
@@ -85,6 +90,7 @@ verify: build-tools build-tools-fips ## Verify Go tools, shell script syntax, an
 	@echo "=== Running Go unit tests ==="
 	cd tools/fips-inspector && go test -v ./...
 	@$(MAKE) test-fips-runtime
+	@$(MAKE) lab-ai-demo
 	@$(MAKE) scan-manifests
 
 clean: ## Clean built binaries and temporary lab outputs

@@ -1,0 +1,93 @@
+name: Security & Lab Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-go-fips-and-scripts:
+    name: Go 1.24 FIPS Enforcement & Script Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Run Go unit tests
+        working-directory: tools/fips-inspector
+        run: go test -v ./...
+
+      - name: Build & verify Go 1.24 standard vs native FIPS (GOFIPS140=v1.0.0)
+        run: |
+          make build-tools build-tools-fips
+          ./bin/fips-inspector runtime
+          GODEBUG=fips140=on ./bin/fips-inspector-fips runtime
+          GODEBUG=fips140=only ./bin/fips-inspector-fips runtime
+          ./bin/fips-inspector binary ./bin/fips-inspector
+          ./bin/fips-inspector binary ./bin/fips-inspector-fips
+
+      - name: Syntax-check all shell scripts
+        run: |
+          for s in tools/scripts/*.sh labs/*/*.sh blueprints/os-hardening/*.sh; do
+            if [ -f "$s" ]; then
+              bash -n "$s"
+              echo "[OK] $s"
+            fi
+          done
+
+      - name: Run Lab 08 safe Pickle vs SafeTensors educational demo
+        run: python3 labs/08-ai-ml-security/pickle-vs-safetensors-demo.py
+
+  trivy-manifest-gate:
+    name: Trivy IaC & Hardened Manifest Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan remediated Lab 03, Lab 06, and Lab 08 manifests (must have 0 HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: config
+          scan-ref: labs/06-mitre-attack-scenarios/manifests/remediated
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Scan Lab 03 compliant pod (must have 0 HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: config
+          scan-ref: labs/03-policy-and-admission/workloads/good-pod.yaml
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Scan Lab 08 hardened AI workload manifests (must have 0 HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.30.0
+        with:
+          scan-type: config
+          scan-ref: labs/08-ai-ml-security/manifests
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  secret-scan:
+    name: Gitleaks Secret Detection
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

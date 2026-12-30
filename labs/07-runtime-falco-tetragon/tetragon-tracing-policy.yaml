@@ -1,0 +1,48 @@
+# Cilium Tetragon eBPF TracingPolicy — Real-Time In-Kernel Security Monitoring & Enforcement
+# Monitors (and can Sigkill) container reads of K8s ServiceAccount tokens & /etc/shadow (MITRE T1552.007 / T1003).
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: block-sa-token-and-shadow-reads
+  namespace: secure-apps
+spec:
+  kprobes:
+    - call: "security_file_open"
+      syscall: false
+      args:
+        - index: 0
+          type: "file"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "Prefix"
+              values:
+                - "/var/run/secrets/kubernetes.io/serviceaccount"
+                - "/etc/shadow"
+          # Default: audit/alert event in Tetragon telemetry.
+          # To enforce immediate in-kernel termination, uncomment the Sigkill action below:
+          # matchActions:
+          #   - action: Sigkill
+---
+# Detect (or block) execution of binaries staged inside /tmp or /dev/shm (MITRE T1059)
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: monitor-tmp-execution
+  namespace: secure-apps
+spec:
+  kprobes:
+    - call: "security_bprm_check"
+      syscall: false
+      args:
+        - index: 0
+          type: "linux_binprm"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "Prefix"
+              values:
+                - "/tmp/"
+                - "/dev/shm/"
+          # matchActions:
+          #   - action: Sigkill

@@ -108,6 +108,20 @@ When experimenting locally on macOS (or Windows Docker Desktop):
 
 ---
 
+## 8. Polyglot Application FIPS Quick Reference (Beyond Go & OpenSSL)
+
+Kubernetes platforms rarely run Go alone. Here is how to enable and verify FIPS 140-3 across the most common application runtimes:
+
+| Language / Runtime | How to Enable FIPS Mode | How to Verify It Is Active | Common Gotcha |
+| :--- | :--- | :--- | :--- |
+| **Go 1.24+** | Build with `GOFIPS140=v1.0.0`; run with `GODEBUG=fips140=only` (or `GOEXPERIMENT=boringcrypto` on Linux CGo) | `crypto/fips140.Enabled() == true`; `./bin/fips-inspector runtime` | Under `fips140=only`, `cipher.NewGCM` with arbitrary caller IVs is rejected — use Go 1.24's `cipher.NewGCMWithRandomNonce(block)`! |
+| **Python 3.x** | Run on a FIPS-enabled Linux base (RHEL 9 UBI / Ubuntu Pro FIPS) dynamically linked to OpenSSL 3 FIPS (`OPENSSL_CONF`) | `python3 -c "import hashlib; hashlib.md5(b'x')"` raises `ValueError: [digital envelope routines] unsupported` | For non-cryptographic checksums (e.g., cache keys), pass `hashlib.md5(data, usedforsecurity=False)`. |
+| **Java (JDK 17 / 21)** | On RHEL/UBI: OpenJDK auto-detects host FIPS (`-Dcom.redhat.fips=true`). Portable/vendor-neutral: configure **Bouncy Castle FIPS (`bc-fips` + `bctls-fips`)** as top JCA/JSSE provider in `java.security` | `java -XshowSettings:security:providers -version` shows `BCFIPS` or `SunPKCS11-NSS-FIPS` | Standard JKS keystores are not FIPS-compliant — migrate keystores to **BCFKS** or **PKCS12** with FIPS algorithms. |
+| **Node.js (20 / 22 LTS)** | Run Node linked to OpenSSL 3 FIPS with `--force-fips` (or `NODE_OPTIONS=--force-fips`) | `node -p "require('crypto').getFips()"` returns `1` | Native npm C++ addons bundling static non-FIPS OpenSSL bypass Node's FIPS flag — audit native modules! |
+| **.NET 8 / 9 (C#)** | On FIPS Linux hosts, .NET delegates crypto to the system OpenSSL 3 FIPS provider automatically | `MD5.Create()` throws `CryptographicException` when host OpenSSL FIPS mode is enforced | Avoid `MD5`/`SHA1`/`DES`/`RC2` in legacy serialization or token helpers. |
+
+---
+
 ## Hands-On Lab
 
 Try all three FIPS modes yourself right now in [`labs/01-fips-go-and-openssl/README.md`](../labs/01-fips-go-and-openssl/README.md) or run:

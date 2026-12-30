@@ -101,7 +101,17 @@ Every FISMA, FedRAMP, and DoD system follows the 7-step RMF lifecycle:
 
 ---
 
-## 8. Air-Gapped / Disconnected Environments (DoD IL5 / IL6 & Sovereign)
+## 8. Vulnerability Prioritization & Exception Governance (CVSS vs EPSS vs CISA KEV + VEX)
+
+Running `trivy` or OpenSCAP on a real Kubernetes cluster often returns hundreds of CVEs — many unfixable or unreachable. High-security teams avoid alert fatigue and pass audits cleanly using a **4-tier triage pipeline**:
+1. **Tier 1 — CISA KEV (Known Exploited Vulnerabilities — BOD 22-01)**: Actively exploited in the wild. Treat as emergency **P0** regardless of CVSS score (FedRAMP/federal SLA: **14 days**).
+2. **Tier 2 — High EPSS (>= 10%) + Critical/High CVSS + Fixable**: High real-world exploit probability. Patch immediately in CI/CD (**<= 30 days** for FedRAMP High/Critical).
+3. **Tier 3 — Unreachable / Not Affected -> VEX (Vulnerability Exploitability eXchange)**: If a CVE lives in a library never invoked at runtime (e.g., an unused Go/OS utility), publish an **OpenVEX / CycloneDX VEX** statement paired with your SBOM so scanners and auditors suppress false-positive noise transparently.
+4. **Tier 4 — Unfixable Upstream CVE -> POA&M Deviation Request**: Document a compensating control (e.g., blocked by `NetworkPolicy`, `readOnlyRootFilesystem`, dropped capabilities, or WAF), set a review cadence, and track in the monthly **POA&M** (or DoD Iron Bank justification).
+
+---
+
+## 9. Air-Gapped / Disconnected Environments (DoD IL5 / IL6 & Sovereign)
 
 High-security federal and defense clusters often have **zero outbound internet access**:
 - **Private Artifact Mirroring**: Mirror all OCI images, Helm charts, OS RPM/DEB repos, Trivy vulnerability DBs (`trivy-db`, `trivy-java-db`), and AI model weights into an internal registry (**Harbor**) using **Zarf**, **Hauler**, or **`skopeo`**.
@@ -110,7 +120,7 @@ High-security federal and defense clusters often have **zero outbound internet a
 
 ---
 
-## 9. Continuous ATO (cATO) & Compliance-as-Code
+## 10. Continuous ATO (cATO) & Compliance-as-Code
 
 Traditional 3-year paper ATOs cannot keep pace with Kubernetes releases. Modern DoD and federal programs adopt **cATO**:
 - **Immutable Infrastructure**: Rebuild hardened FIPS/STIG node images via CI (Packer / Image Builder + Cluster API) instead of SSH patching live nodes.

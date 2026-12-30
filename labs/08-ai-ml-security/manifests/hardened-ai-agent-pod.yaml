@@ -1,0 +1,73 @@
+# Hardened AI / LLM Agent Deployment
+# Mitigates OWASP LLM06 (Excessive Agency), MITRE T1611 (Container Escape), and CIS 5.2
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-workloads
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+    compliance.security/tier: high-assurance
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sandboxed-ai-agent
+  namespace: ai-workloads
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-agent
+  template:
+    metadata:
+      labels:
+        app: ai-agent
+        ai.security/profile: sandboxed-agent
+    spec:
+      # Isolate untrusted LLM-generated code execution in gVisor micro-kernel (or 'kata')
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      hostPID: false
+      hostIPC: false
+      hostNetwork: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: registry.internal.corp/ai-fips/agent-runtime:1.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: Always
+          env:
+            - name: MCP_GATEWAY_URL
+              value: "https://mcp-gateway.ai-platform.svc.cluster.local:8443"
+            - name: MODEL_FORMAT_ENFORCE
+              value: "safetensors"
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: 64Mi

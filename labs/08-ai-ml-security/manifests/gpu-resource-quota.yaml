@@ -1,0 +1,15 @@
+# Mitigates OWASP LLM10 (Unbounded Consumption) & MITRE T1496 (GPU Resource Hijacking)
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ai-workloads-gpu-quota
+  namespace: ai-workloads
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "16"
+    requests.memory: "64Gi"
+    limits.cpu: "32"
+    limits.memory: "128Gi"
+    requests.nvidia.com/gpu: "4"
+    limits.nvidia.com/gpu: "4"

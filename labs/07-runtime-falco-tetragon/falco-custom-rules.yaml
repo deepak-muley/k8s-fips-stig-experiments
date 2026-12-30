@@ -1,0 +1,51 @@
+# Custom Falco Runtime Security Rules Mapped to MITRE ATT&CK for Kubernetes
+# Load via Helm: --set-file customRules.k8s-sec-rules\.yaml=falco-custom-rules.yaml
+
+- list: shell_binaries
+  items: [sh, bash, ash, dash, zsh, csh, ksh]
+
+- rule: K8s Interactive Shell Spawned in Container
+  desc: Detects an interactive shell spawned inside a running container (potential kubectl exec or RCE)
+  condition: >
+    spawned_process and container and proc.name in (shell_binaries)
+    and not proc.pname in (shell_binaries)
+  output: >
+    [MITRE T1609] Shell spawned in container (user=%user.name proc=%proc.cmdline
+    parent=%proc.pname container=%container.name image=%container.image.repository
+    ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: WARNING
+  tags: [k8s, container, mitre_execution, T1609]
+
+- rule: K8s ServiceAccount Token Accessed by Unexpected Process
+  desc: Detects container processes reading the mounted Kubernetes ServiceAccount bearer token
+  condition: >
+    open_read and container
+    and fd.name startswith /var/run/secrets/kubernetes.io/serviceaccount
+    and not k8s.ns.name in (kube-system, kyverno, cert-manager, falco)
+  output: >
+    [MITRE T1552.007] ServiceAccount token read in app pod (proc=%proc.cmdline
+    file=%fd.name container=%container.name ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: CRITICAL
+  tags: [k8s, credential_access, mitre_credential_access, T1552.007]
+
+- rule: K8s Binary Executed From Writable Temp Directory
+  desc: Detects payload staging and execution from /tmp or /dev/shm inside a container
+  condition: >
+    spawned_process and container
+    and (proc.exepath startswith /tmp/ or proc.exepath startswith /dev/shm/)
+  output: >
+    [MITRE T1059] Binary executed from temp directory (exe=%proc.exepath cmd=%proc.cmdline
+    container=%container.name ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: CRITICAL
+  tags: [k8s, container, mitre_execution, T1059]
+
+- rule: K8s Sensitive Host Credential File Read
+  desc: Detects attempts to read /etc/shadow or /etc/kubernetes/pki private keys from a container
+  condition: >
+    open_read and container
+    and (fd.name = /etc/shadow or fd.name startswith /etc/kubernetes/pki)
+  output: >
+    [MITRE T1003] Sensitive credential file read (file=%fd.name proc=%proc.cmdline
+    container=%container.name ns=%k8s.ns.name pod=%k8s.pod.name)
+  priority: CRITICAL
+  tags: [k8s, credential_access, mitre_credential_access, T1003]

@@ -37,9 +37,10 @@ Verify current versions, deprecations, and enforcement dates for:
 ### 2. Update Repository Files Consistently
 Review and update (only where facts, versions, flags, or links actually changed):
 - `CHECKLIST.md` & `README.md`
-- All guides under `docs/00-*.md` through `docs/12-*.md` (especially `docs/12-references-and-learning-resources.md` for dead links or newer official PDFs/talks)
+- All guides under `docs/00-*.md` through `docs/13-*.md` (especially `docs/12-references-and-learning-resources.md` for dead links and `docs/13-k8s-distros-and-cloud-fips-matrix.md` for cloud/distro updates)
 - `tools/fips-inspector/` (Go version in `go.mod`, FIPS module version, approved TLS 1.2/1.3 cipher checks) and `tools/scripts/*.sh`
-- `labs/01-*` through `labs/06-*` (base image tags, Kubernetes API versions, Kind/kubeadm flags, `Dockerfile` versions)
+- `labs/01-*` through `labs/08-*` (base image tags, Kubernetes API versions, Kind/kubeadm flags, Falco/Tetragon policies, AI manifests, `Dockerfile` versions)
+- `.github/workflows/ci.yml` (Action versions, Go version, Trivy/Gitleaks gates)
 - `blueprints/` (`rhel9-fips-stig.sh`, `ubuntu-pro-fips-stig.sh`, `containerd-hardened-config.toml`, `kubeadm-stig-fips-config.yaml`, `kubeadm-control-plane-hardened.yaml`)
 - `blog/` (keep the Medium posts aligned with any major new standards, certifications, or tool shifts)
 
