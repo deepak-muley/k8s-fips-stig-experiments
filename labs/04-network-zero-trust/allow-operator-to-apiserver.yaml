@@ -1,0 +1,46 @@
+# Standard Kubernetes NetworkPolicy allowing a platform CR-watching operator
+# to talk to kube-dns (port 53) and kube-apiserver (post-DNAT endpoint CIDR, port 6443).
+# Also includes an optional Ingress rule for admission webhooks (port 9443).
+# Check your cluster's actual kube-apiserver endpoint IP(s) via:
+#   kubectl get endpoints kubernetes -o wide
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-operator-to-apiserver
+  namespace: platform-system
+spec:
+  podSelector:
+    matchLabels:
+      app: my-cr-operator
+  policyTypes:
+    - Egress
+    - Ingress
+  egress:
+    # 1. Allow DNS lookups
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 2. Allow HTTPS egress to kube-apiserver endpoint CIDR (post-DNAT IP)
+    - to:
+        - ipBlock:
+            cidr: 10.0.0.0/24 # Replace with your control-plane / API server endpoint CIDR
+      ports:
+        - protocol: TCP
+          port: 6443
+  ingress:
+    # 3. Optional: Allow kube-apiserver inbound to admission webhook server (e.g., Kyverno/cert-manager)
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/24 # Replace with your control-plane / API server CIDR
+      ports:
+        - protocol: TCP
+          port: 9443

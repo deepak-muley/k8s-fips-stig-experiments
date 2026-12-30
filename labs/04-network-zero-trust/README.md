@@ -12,6 +12,8 @@ By default, Kubernetes allows **every pod in every namespace to talk to every ot
    - Allows DNS egress (`UDP/TCP 53`) only to `kube-dns` in `kube-system`.
    - Allows `frontend` pods to reach `backend` pods **only** on port `8080`.
    - Explicitly blocks cloud IMDS (`169.254.169.254/32`) and arbitrary internet egress.
+3. [`allow-operator-to-apiserver.yaml`](allow-operator-to-apiserver.yaml): Allows a platform CR-watching operator to reach `kube-dns:53` and `kube-apiserver:6443` (plus inbound `9443` for admission webhooks).
+4. [`allow-prometheus-scrape.yaml`](allow-prometheus-scrape.yaml): Allows `monitoring/prometheus` to scrape labeled metrics pods inside a default-deny app namespace.
 
 ## Apply & Inspect
 ```bash

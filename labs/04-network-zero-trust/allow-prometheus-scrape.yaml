@@ -1,0 +1,24 @@
+# Allow Prometheus in the 'monitoring' namespace to scrape metrics from labeled pods
+# inside a default-deny application namespace (can be stamped per-namespace via GitOps or Kyverno generate).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-prometheus-scrape
+  namespace: zero-trust-demo
+spec:
+  podSelector:
+    matchLabels:
+      metrics: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - protocol: TCP
+          port: 9090
