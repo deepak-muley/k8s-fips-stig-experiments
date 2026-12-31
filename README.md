@@ -3,6 +3,7 @@
 > A complete, hands-on public reference and lab repository for understanding, enabling, and verifying every major security standard, regulation, and certification required to run a high-security or federal-grade Kubernetes platform — from hardware and Linux OS through control plane, networking, supply chain, applications, and AI/GPU workloads.
 
 **Start here if you want the TL;DR:** [`CHECKLIST.md`](CHECKLIST.md) — a single-page prioritized platform & app checklist with verification commands.
+**Need full forms for any acronym (`FIPS`, `STIG`, `CMVP`, `SCAP`, `3PAO`, `KEV`, `PSA`, `CBOM`, etc.)?** See [`docs/glossary.md`](docs/glossary.md).
 
 ---
 
@@ -71,6 +72,7 @@ flowchart TB
 19. [`docs/18-vendor-security-advisories-and-cve-tracking.md`](docs/18-vendor-security-advisories-and-cve-tracking.md) — Public security advisory, CVE fix, and incident pages for every vendor, with how to find the release that fixes a CVE
 20. [`docs/19-vendor-security-fix-policies-and-slas.md`](docs/19-vendor-security-fix-policies-and-slas.md) — How each vendor prioritizes security fixes, the role of CVSS, and typical remediation SLAs
 21. [`docs/20-daily-vulnerability-monitoring-and-automation.md`](docs/20-daily-vulnerability-monitoring-and-automation.md) — Daily sources for platform and application vulnerabilities, and the tools to automate monitoring across Kubernetes platforms
+- **Reference**: [`docs/glossary.md`](docs/glossary.md) — Full-form **Acronyms & Glossary** decoding every security, compliance, crypto, Kubernetes, AI, and vendor term used across all guides
 
 ---
 

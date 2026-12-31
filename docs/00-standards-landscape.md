@@ -2,6 +2,8 @@
 
 Running Kubernetes for federal, defense, financial, healthcare, or sovereign enterprise customers requires navigating overlapping cryptographic, hardening, threat, governance, supply-chain, privacy, and AI standards. This document maps **all of them**, explains **who mandates them**, and shows **which layer they govern**.
 
+> **Need full forms for any acronym (`FIPS`, `STIG`, `CMVP`, `SCAP`, `3PAO`, `POA&M`, `KEV`, `CBOM`, `PSA`, etc.)?** See [`docs/glossary.md`](glossary.md).
+
 ---
 
 ## 1. Cryptographic & Transport Security Standards
