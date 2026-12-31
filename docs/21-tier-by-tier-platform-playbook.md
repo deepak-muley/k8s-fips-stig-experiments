@@ -2,7 +2,7 @@
 
 [`docs/glossary.md`](glossary.md) groups 140+ security acronyms into **4 practical tiers** so you don't try to implement everything at once. This playbook gives the **general step-by-step actions a platform team takes to achieve each tier** — plus the **exit criteria (OSS CLI checks)** proving you are done before moving up to the next tier.
 
-> **Related guides:** For timeline-based sequencing across Platform vs App teams, see [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](09-security-roadmap-quick-wins-vs-long-term.md). For choosing a managed vs self-managed vendor first, see [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](17-vendor-pros-cons-and-secure-platform-path.md). For Cluster API (`clusterctl generate cluster`) coverage of the Tier 1 list, see [Cluster API–Generated Clusters](#cluster-api-generated-clusters-what-tier-1-covers-out-of-the-box) and [what you still do on CAPI](#what-you-still-do-on-a-default-upstream-capi-cluster). For clusters created through Nutanix Cluster API Runtime Extensions (CAREN), see [CAREN Clusters](#cluster-api-runtime-extensions-nutanix-caren-what-tier-1-covers-out-of-the-box) and [what you still do on CAREN](#what-you-still-do-on-a-caren-cluster). Brief Tier 2 and Tier 3 notes for both paths follow each tier's exit criteria.
+> **Related guides:** For timeline-based sequencing across Platform vs App teams, see [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](09-security-roadmap-quick-wins-vs-long-term.md). For choosing a managed vs self-managed vendor first, see [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](17-vendor-pros-cons-and-secure-platform-path.md). For day-two operations (backups, incident response, privileged access, GitOps, and management-cluster security), see [`docs/22-operate-recover-and-respond.md`](22-operate-recover-and-respond.md). For ransomware protection and recovery, see [`docs/23-ransomware-protection-and-recovery.md`](23-ransomware-protection-and-recovery.md). For Cluster API (`clusterctl generate cluster`) coverage of the Tier 1 list, see [Cluster API–Generated Clusters](#cluster-api-generated-clusters-what-tier-1-covers-out-of-the-box) and [what you still do on CAPI](#what-you-still-do-on-a-default-upstream-capi-cluster). For clusters created through Nutanix Cluster API Runtime Extensions (CAREN), see [CAREN Clusters](#cluster-api-runtime-extensions-nutanix-caren-what-tier-1-covers-out-of-the-box) and [what you still do on CAREN](#what-you-still-do-on-a-caren-cluster). Brief Tier 2 and Tier 3 notes for both paths follow each tier's exit criteria.
 
 ```mermaid
 flowchart LR
@@ -20,25 +20,31 @@ flowchart LR
 **Target:** Startups, internal engineering platforms, and commercial SaaS. Eliminates **~80% of real-world Kubernetes breaches** without specialized federal licensing or heavy friction.
 
 ### General Steps the Platform Team Takes
-1. **Establish a measurable baseline first.**
+1. **Scope the cluster, then establish a measurable baseline.**
+   - Record data classification, tenancy, threat model, and trust boundary ([`docs/22`](22-operate-recover-and-respond.md)).
    - Run `kube-bench` (CIS), `kubescape scan framework nsa`, `kubescape scan framework mitre`, and `trivy k8s` before changing anything so you can prove progress.
 2. **Lock down the control plane & close API server bypass paths.**
    - Make `kube-apiserver` private (or IP-allowlisted), disable `--anonymous-auth=false` and `--profiling=false`, enforce TLS 1.2/1.3, enable Kubernetes Audit Logging (`--audit-policy-file`), and encrypt `etcd` Secrets at rest (`KMS v2` or cloud-managed KMS) plus encrypted node disks (`LUKS`/cloud KMS).
    - Firewall `etcd` (`2379`) strictly to `kube-apiserver`, set kubelet `readOnlyPort: 0` + `Webhook` authz, and lock `/run/containerd/containerd.sock` to `0660 root:root` ([`docs/15`](15-k8s-official-security-concepts.md)).
+   - Schedule encrypted **etcd snapshots** stored off-cluster, and write down RTO/RPO ([`docs/22`](22-operate-recover-and-respond.md)).
 3. **Replace static admin credentials with OIDC + least-privilege RBAC.**
-   - Connect `kubectl` access to SSO/OIDC (never share `cluster-admin` kubeconfigs).
+   - Connect `kubectl` access to SSO/OIDC with MFA (never share `cluster-admin` kubeconfigs). Keep the emergency kubeconfig as sealed break-glass only.
    - Audit and remove unnecessary `cluster-admin`, `*` wildcards, and escalation verbs (`impersonate`, `bind`, `escalate`, `pods/exec`, `nodes/proxy`).
 4. **Enforce Pod Security Admission (PSA) & native CEL guardrails safely.**
    - Roll out namespace PSA labels in `warn`/`audit: restricted` mode first, fix breaking pods, then switch to `enforce: restricted` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL` caps, `seccompProfile: RuntimeDefault`).
    - Add native CEL `ValidatingAdmissionPolicy` blocking `:latest` tags, `hostPath`, and missing CPU/memory `limits` ([`labs/03`](../labs/03-policy-and-admission/README.md)).
+   - Set `ResourceQuota` and `LimitRange` on every app namespace. On multi-tenant clusters, enable `AlwaysPullImages`.
    - Default workloads to `automountServiceAccountToken: false` and mount Secrets as `tmpfs` volumes instead of env vars.
+   - If you install Kyverno or Gatekeeper, set webhook `failurePolicy: Fail` and run at least two replicas ([`docs/22`](22-operate-recover-and-respond.md)).
 5. **Turn off the "flat network" with default-deny `NetworkPolicy`.**
    - Use a policy-enforcing CNI (**Cilium** or **Calico**).
    - Apply default-deny ingress & egress `NetworkPolicy` to application namespaces, explicitly allowing DNS (`kube-dns:53`) and required app ports, and explicitly blocking cloud IMDS (`169.254.169.254/32`) ([`labs/04`](../labs/04-network-zero-trust/README.md)).
+   - If the cluster is dual-stack, write the same policies for IPv6.
    - Automate Ingress TLS via `cert-manager`.
-6. **Add basic supply-chain gates & daily CVE triage.**
-   - Standardize CI on minimal Distroless/UBI images pinned by `@sha256:`, scanning with `trivy` + `gitleaks` and generating `syft` SBOMs (`SPDX`/`CycloneDX`).
+6. **Add basic supply-chain gates, GitOps, daily CVE triage, and a named IR contact.**
+   - Store cluster config, RBAC, and policies in Git. Production changes go through review; CI pins images by `@sha256:`, scans with `trivy` + `gitleaks`, and generates `syft` SBOMs (`SPDX`/`CycloneDX`).
    - Ship Kubernetes audit logs off-cluster to a central SIEM/log store and track **CISA KEV + EPSS** daily with clear EOL/upgrade SLAs ([`docs/20`](20-daily-vulnerability-monitoring-and-automation.md)).
+   - Name an incident commander and a break-glass path before the first production page ([`docs/22`](22-operate-recover-and-respond.md)).
 
 ### Tier 1 Exit Criteria (How You Verify You're Done)
 ```bash
@@ -47,7 +53,11 @@ kubescape scan framework nsa && kubescape scan framework mitre
 kubectl auth can-i --as=system:anonymous get pods          # Must be: no
 kubectl get ns --show-labels | grep pod-security           # App namespaces enforce: restricted
 kubectl get networkpolicies -A                             # Default-deny in every app namespace
+kubectl get resourcequota,limitrange -A                    # Quotas on every app namespace
+kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations \
+  -o custom-columns='NAME:.metadata.name,FAIL:.webhooks[*].failurePolicy'   # Fail, if webhooks exist
 trivy config --severity HIGH,CRITICAL ./manifests/         # 0 HIGH/CRITICAL findings
+# Encrypted etcd snapshot exists off-cluster, and a named IR / break-glass owner is documented
 ```
 
 ### Cluster API–Generated Clusters: What Tier 1 Covers Out of the Box
@@ -161,8 +171,8 @@ Treat a freshly generated CAPI cluster as **kubeadm-complete, Tier-1-incomplete*
 - Encrypt node disks: CAPA `rootVolume.encrypted: true` (or account-level EBS default encryption), CAPZ/CAPG customer-managed keys if required, vSphere VM encryption, Nutanix/Prism disk encryption, Metal3 LUKS in the golden image.
 
 **3. Replace the cluster-admin kubeconfig with OIDC and least-privilege RBAC.**
-- `clusterctl get kubeconfig` is a cluster-admin client certificate. Store it as break-glass only.
-- Configure API server OIDC (`--oidc-*` or structured authentication) against your IdP.
+- `clusterctl get kubeconfig` is a cluster-admin client certificate. Store it as sealed, MFA-gated break-glass only ([`docs/22`](22-operate-recover-and-respond.md)).
+- Configure API server OIDC (`--oidc-*` or structured authentication) against your IdP, with MFA.
 - Create human Roles/ClusterRoles. Remove extra `cluster-admin` bindings and audit `impersonate`, `bind`, `escalate`, `pods/exec`, and `nodes/proxy`.
 
 **4. Enforce PSA, CEL, and ServiceAccount token defaults.**
@@ -180,6 +190,7 @@ Treat a freshly generated CAPI cluster as **kubeadm-complete, Tier-1-incomplete*
 - Pin workload images by `@sha256:`, scan with `trivy` + `gitleaks`, and generate `syft` SBOMs.
 - Ship `/var/log/kubernetes/audit/` (after you enable audit) to an off-cluster SIEM.
 - Track CISA KEV + EPSS and keep Kubernetes inside the supported N-2 window ([`docs/20`](20-daily-vulnerability-monitoring-and-automation.md)).
+- Schedule encrypted etcd snapshots, store cluster config in Git, and harden the **management cluster** to the same Tier 1 bar as the workload cluster ([`docs/22`](22-operate-recover-and-respond.md)).
 
 **Provider extras that CAPI will not do for you**
 
@@ -305,8 +316,8 @@ Start from the official Cilium quick-start, not from a bare ClusterClass. That p
 - Confirm containerd socket permissions on the AMI / Nutanix image you selected.
 
 **3. Turn on OIDC and stop using the admin kubeconfig for humans.**
-- On Kubernetes >= 1.34, set `clusterConfig.authentication.jwt` to your IdP issuer, audiences, and claim mappings.
-- Bind IdP groups to least-privilege Roles. Keep `clusterctl get kubeconfig` as break-glass.
+- On Kubernetes >= 1.34, set `clusterConfig.authentication.jwt` to your IdP issuer, audiences, and claim mappings, with MFA.
+- Bind IdP groups to least-privilege Roles. Keep `clusterctl get kubeconfig` as sealed break-glass ([`docs/22`](22-operate-recover-and-respond.md)).
 - On Kubernetes older than 1.34, configure OIDC on the ClusterClass yourself; CAREN's structured authentication handler rejects older versions.
 
 **4. Enforce restricted PSA and add CEL guardrails.**
@@ -324,6 +335,7 @@ Start from the official Cilium quick-start, not from a bare ClusterClass. That p
 - Official quick-start `aescbc` is local-key encryption for `secrets` and `configmaps`. If Tier 1 for your platform means **KMS v2**, replace that path with a KMS provider; CAREN does not ship KMS v2.
 - Point AMI lookup / Nutanix image lookup at patched golden images, not an unmaintained base OS.
 - Add CI image pinning, `trivy` / `gitleaks`, SBOMs, KEV/EPSS tracking, and Kubernetes upgrade SLAs.
+- Schedule encrypted etcd snapshots, store Cluster / ClusterClass config in Git, and harden the management cluster to the same Tier 1 bar ([`docs/22`](22-operate-recover-and-respond.md)).
 
 **CAREN vs upstream CAPI: remaining work at a glance**
 
@@ -338,6 +350,7 @@ Start from the official Cilium quick-start, not from a bare ClusterClass. That p
 | Default-deny NetworkPolicy + IMDS | You apply | You apply |
 | CEL policies, `cert-manager`, SA token automount | You apply | You apply |
 | Disk encryption, golden images, SIEM, supply chain, scans | You do all of it | You do all of it |
+| etcd snapshots, GitOps, management-cluster hardening | You do all of it | You do all of it |
 
 Re-run the [Tier 1 exit criteria](#tier-1-exit-criteria-how-you-verify-youre-done). On a CAREN Cilium quick-start, `kube-bench` should already pass more master/node CIS checks than raw CAPI. PSA labels (or cluster-wide PSA), `kubectl get networkpolicies -A`, and the supply-chain/`trivy` gates still fail until you finish the list above.
 
@@ -364,8 +377,13 @@ Re-run the [Tier 1 exit criteria](#tier-1-exit-criteria-how-you-verify-youre-don
 5. **Deploy eBPF runtime threat detection & continuous offensive testing.**
    - Install **Falco** or **Tetragon** DaemonSets mapped to MITRE ATT&CK and wire alerts into your off-cluster SIEM with defined incident SLAs (e.g., 72h GDPR notice) ([`labs/07`](../labs/07-runtime-falco-tetragon/README.md)).
    - Run scheduled **SAST/DAST** (`Nuclei`, `OWASP ZAP`, or scoped staging AI pentesting like **OpenHack/ARTEX**) and verify SIEM alerts fire ([`docs/16`](16-offensive-testing-and-ai-pentesting.md)).
-6. **Add privacy-by-design & audit evidence pipelines.**
+   - Publish an IR runbook (contain, preserve, rotate, rebuild, notify) and run a tabletop twice a year ([`docs/22`](22-operate-recover-and-respond.md)).
+6. **Add privacy-by-design, privileged-access operations, and audit evidence pipelines.**
    - Scrub PII from stdout logs, use per-tenant encryption keys for GDPR Right to Erasure (crypto-shredding), and archive monthly scan/config/RBAC reports for SOC 2 / ISO 27001 / QSA auditors.
+   - Require phishing-resistant MFA, just-in-time cluster-admin, session recording for `exec`, and quarterly RBAC recertification.
+   - Back up PVs with Velero/CSI, keep an immutable copy, and restore etcd + a sample volume at least quarterly.
+   - Give GitOps controllers least privilege, protect the production Git branch, and harden the management cluster to this same Tier 2 bar ([`docs/22`](22-operate-recover-and-respond.md)).
+   - Encrypt PersistentVolumes, restrict snapshot RBAC, and send required internet egress through a gateway or FQDN allowlist.
 
 ### Tier 2 Exit Criteria
 ```bash
@@ -376,6 +394,9 @@ oscap xccdf eval --tailoring-file k8s.xml ...   # Or: sudo usg audit --tailoring
 cosign verify <private-registry/app@sha256:...>
 kubectl get clusterpolicies,vulnerabilityreports,configauditreports -A
 kubectl -n falco get ds falco || kubectl -n kube-system get ds tetragon
+# Recovery and privileged access
+velero backup get                                          # Recent successful backup
+kubectl get clusterrolebindings | grep cluster-admin       # Standing human cluster-admin is absent or JIT-only
 ```
 
 ### Cluster API and CAREN clusters: Tier 2 in brief
@@ -404,6 +425,7 @@ CAREN keeps that CAPI machinery and adds ClusterClass rollout of kubeadm flags p
 4. Install Vault/OpenBao or a cloud secret manager plus ESO. Stop putting long-lived DB passwords in Kubernetes Secrets.
 5. Sign images, charts, and SBOMs in CI; verify signatures at admission; run `trivy-operator` and publish VEX.
 6. Install Falco or Tetragon, ship alerts off-cluster, schedule SAST/DAST, and archive monthly scan/RBAC reports for SOC 2 / ISO / QSA.
+7. Add JIT admin access, PV backups with a restore drill, an IR runbook, and management-cluster hardening ([`docs/22`](22-operate-recover-and-respond.md)).
 
 CAREN extra: keep ClusterClass + Git so image IDs and kubeadm flags survive upgrades. Use Hubble for network evidence; still install a runtime detector.
 
@@ -436,6 +458,7 @@ Re-run the [Tier 2 exit criteria](#tier-2-exit-criteria). A stock CAPI or CAREN 
    - Map all controls to **NIST SP 800-53 Rev 5** (and **FedRAMP 20x** KSIs) via machine-readable **OSCAL** (**Lula**) and **MITRE SAF** (`cinc-auditor` -> `.ckl` checklists / Heimdall).
    - Enforce **CISA BOD 26-04** (3–14 day KEV) and 30/90/180-day **POA&M** remediation SLAs via automated immutable node/image rebuilds.
    - Run pre-audit purple-teaming (**Stratus Red Team**) and scoped staging pentesting (using an **in-boundary LLM** if using AI tools!) ahead of your independent **3PAO / SCA** penetration test (**SAP -> SAR -> AO ATO**).
+   - Keep backups, restore drills, IR evidence, and the SIEM **inside the authorization boundary**. Use immutable or air-gapped backup copies and HSM-backed backup keys ([`docs/22`](22-operate-recover-and-respond.md)).
 
 ### Tier 3 Exit Criteria
 ```bash
@@ -449,6 +472,8 @@ openssl list -providers                                          # Must show: fi
 oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_stig --tailoring-file k8s-stig.xml ...
 cilium status --verbose | grep -i ipsec                          # IPSec AES-GCM active
 lula validate -f oscal-component.yaml                            # Automated OSCAL PASS
+# 3. In-boundary recovery evidence
+# Last restore drill date, immutable backup location, and IR runbook are in the ConMon package
 ```
 
 ### Cluster API and CAREN clusters: Tier 3 in brief
@@ -465,6 +490,7 @@ lula validate -f oscal-component.yaml                            # Automated OSC
 | SLSA L3, gVisor/Kata, dedicated IL clusters | **Customer** | **Customer** |
 | PQC, CBOM, hybrid PQ TLS | **Customer** | **Customer** |
 | OSCAL / cATO / 3PAO evidence | **Customer** | **Customer** |
+| etcd/PV backups, restore drills, IR runbooks | **Customer** | **Customer** |
 
 **What you still do on both paths**
 1. Draw the authorization boundary around the management cluster, workload clusters, CI, registry, KMS/HSM, and SIEM.
@@ -473,6 +499,7 @@ lula validate -f oscal-component.yaml                            # Automated OSC
 4. Mirror artifacts into Harbor with Zarf / Hauler / `skopeo`. On CAREN, set `kubernetesImageRepository` and registry credentials so kubeadm and add-ons pull from that mirror.
 5. Move etcd to KMS v2 with AES-256, generate a CBOM, automate cert rotation, and enable hybrid PQ TLS on Ingress.
 6. Map controls in OSCAL (Lula), enforce KEV/POA&M SLAs with immutable image rebuilds, and keep 3PAO evidence inside the boundary.
+7. Keep encrypted, immutable backups and restore-drill evidence inside the boundary, with an in-boundary IR runbook ([`docs/22`](22-operate-recover-and-respond.md)).
 
 Re-run the [Tier 3 exit criteria](#tier-3-exit-criteria). `/proc/sys/crypto/fips_enabled`, FIPS OpenSSL providers, `fips-inspector` on `kube-apiserver`, Cilium IPSec, and Lula all fail on a stock CAPI or CAREN cluster until you finish the list above.
 

@@ -111,6 +111,8 @@ You do not need to build security controls from scratch. This guide curates the 
 | **CINC Auditor (InSpec) + MITRE SAF / Heimdall** | Runs official **MITRE SAF** DISA STIG & CIS profiles and visualizes pass/fail compliance checklists (`.ckl` / HDF JSON) | Phase 2–3 | `cinc-auditor exec https://github.com/mitre/redhat-enterprise-linux-9-stig-baseline` |
 | **Fluent Bit / OpenTelemetry Collector + SIEM** | Ships K8s audit logs, `auditd`, and Falco alerts to Splunk, Elastic, Wazuh, or cloud SIEM with tamper-evident retention | Phase 1–2 | DaemonSet shipping `/var/log/kubernetes/audit/` |
 | **OpenHack / ARTEX / Nuclei / OWASP ZAP / Stratus Red Team** | Continuous offensive validation, AI pentesting (apps, APIs, K8s RBAC/cloud IAM graphs), DAST, and MITRE ATT&CK purple-teaming (`CA-8` / PCI 11.4 / DORA) | Phase 2–3 | Run strictly against authorized staging targets (use an in-boundary LLM for regulated AI pentests — see [`docs/16`](16-offensive-testing-and-ai-pentesting.md)) |
+| **`etcdctl snapshot` / Velero** | Encrypted etcd snapshots and PV/CSI backups; restore drills prove RTO/RPO | Phase 1–2 | `etcdctl snapshot save` / `velero backup get` — see [`docs/22`](22-operate-recover-and-respond.md) |
+| **Argo CD / Flux** | GitOps controllers that sync reviewed cluster config; treat them as cluster-admin and least-privilege them | Phase 1–2 | `kubectl get applications -A` or `kubectl get kustomizations -A` |
 
 ---
 
@@ -128,10 +130,11 @@ You do not need to build security controls from scratch. This guide curates the 
 | **Runtime Detection & Sandboxing** | Deploy **Falco** or **Tetragon** DaemonSets with MITRE ATT&CK rules; isolate untrusted/AI-agent pods on **gVisor**/**Kata** `RuntimeClass` | `kubectl logs -n falco -l app.kubernetes.io/name=falco`, `tetra getevents -o compact`, `kubectl get runtimeclasses` |
 | **AI / ML & LLM Security** | Enforce **SafeTensors** (ban Pickle), scan models in CI, isolate GPU/RAG namespaces with strict egress `NetworkPolicy`, add LLM guardrails | `modelscan -p ./models/`, `model_signing verify ./models/`, `garak --model_type ... --probes promptinject` |
 | **Continuous Compliance & ATO** | Ship K8s audit + `auditd` + Falco to an off-cluster SIEM inside the boundary; run Trivy Operator + OSCAL/STIG automation in CI | `kubectl get vulnerabilityreports,configauditreports -A`, `trivy k8s --report summary cluster`, `lula validate -f oscal-component.yaml`, `cinc-auditor exec ...` |
+| **Backup, Restore & Incident Response** | Encrypted etcd snapshots + Velero/CSI PV backups, quarterly restore drills, IR runbook, JIT admin | `velero backup get`, `kubectl get clusterrolebindings \| grep cluster-admin` — see [`docs/22`](22-operate-recover-and-respond.md) |
 
 ---
 
-For daily CVE monitoring, SBOM tracking, and automated updates (Dependency-Track, DefectDojo, OSV-Scanner, Renovate), see [`docs/20-daily-vulnerability-monitoring-and-automation.md`](20-daily-vulnerability-monitoring-and-automation.md).
+For daily CVE monitoring, SBOM tracking, and automated updates (Dependency-Track, DefectDojo, OSV-Scanner, Renovate), see [`docs/20-daily-vulnerability-monitoring-and-automation.md`](20-daily-vulnerability-monitoring-and-automation.md). For backups, incident response, privileged access, and GitOps operations, see [`docs/22-operate-recover-and-respond.md`](22-operate-recover-and-respond.md). For ransomware protection and recovery, see [`docs/23-ransomware-protection-and-recovery.md`](23-ransomware-protection-and-recovery.md).
 
 ---
 

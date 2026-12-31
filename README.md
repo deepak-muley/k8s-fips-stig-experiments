@@ -25,7 +25,7 @@ flowchart TB
         L3["L3-L4: Control Plane, etcd & Worker Kubelet (TLS, Encryption, Audit, RBAC)"]
         L5["L5-L6: Networking, Zero Trust Mesh, Admission Policy & Runtime Detection"]
         L7["L7-L8: Supply Chain (SBOM, ML-BOM, Cosign) & FIPS/AI Workloads"]
-        L9["L9: Observability, ConMon, SIEM & ATO/Audit Evidence"]
+        L9["L9: Observability, Recovery, IR, ConMon, SIEM & ATO Evidence"]
     end
 
     standards --> layers
@@ -38,7 +38,7 @@ flowchart TB
 | Directory / File | What's Inside |
 | :--- | :--- |
 | [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
-| [`docs/`](docs/) | **22 deep-dive guides + Glossary** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), offensive/AI pentesting, cloud/distro matrix, vendor pros/cons, security advisories, fix SLAs, daily CVE monitoring, tier-by-tier platform playbook, roadmap, tools & references |
+| [`docs/`](docs/) | **24 deep-dive guides + Glossary** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), offensive/AI pentesting, cloud/distro matrix, vendor pros/cons, security advisories, fix SLAs, daily CVE monitoring, tier-by-tier platform playbook, operate/recover/respond, ransomware protection and recovery, roadmap, tools & references |
 | [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
 | [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
 | [`labs/`](labs/) | **8 hands-on labs**: Go/OpenSSL FIPS, hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, MITRE ATT&CK, Falco/Tetragon runtime, and AI/ML security |
@@ -73,6 +73,8 @@ flowchart TB
 20. [`docs/19-vendor-security-fix-policies-and-slas.md`](docs/19-vendor-security-fix-policies-and-slas.md) — How each vendor prioritizes security fixes, the role of CVSS, and typical remediation SLAs
 21. [`docs/20-daily-vulnerability-monitoring-and-automation.md`](docs/20-daily-vulnerability-monitoring-and-automation.md) — Daily sources for platform and application vulnerabilities, and the tools to automate monitoring across Kubernetes platforms
 22. [`docs/21-tier-by-tier-platform-playbook.md`](docs/21-tier-by-tier-platform-playbook.md) — Step-by-step platform implementation playbook & OSS CLI exit criteria for **Tier 1 (Minimum)** -> **Tier 2 (Enterprise Regulated)** -> **Tier 3 (Maximum / Federal / FIPS / PQC)** -> **Tier 4 (AI / Windows / Sectoral)**
+23. [`docs/22-operate-recover-and-respond.md`](docs/22-operate-recover-and-respond.md) — Day-two operations: privileged access, GitOps, management-cluster security, fail-closed admission, **etcd/PV backups**, restore drills, and incident response
+24. [`docs/23-ransomware-protection-and-recovery.md`](docs/23-ransomware-protection-and-recovery.md) — Ransomware **before/after** playbook: immutable backups, detection, containment, clean rebuild, restore, and credential rotation
 - **Reference**: [`docs/glossary.md`](docs/glossary.md) — Full-form **Acronyms & Glossary** (with Minimum -> Maximum tiered filter) decoding every security, compliance, crypto, Kubernetes, AI, and vendor term used across all guides
 
 ---

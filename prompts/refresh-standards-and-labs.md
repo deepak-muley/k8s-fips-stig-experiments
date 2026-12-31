@@ -40,7 +40,7 @@ Verify current versions, deprecations, and enforcement dates for:
 ### 2. Update Repository Files Consistently
 Review and update (only where facts, versions, flags, or links actually changed):
 - `CHECKLIST.md` & `README.md`
-- All guides under `docs/00-*.md` through `docs/20-*.md` (especially `docs/12-references-and-learning-resources.md`, `docs/13-k8s-distros-and-cloud-fips-matrix.md`, `docs/17-vendor-pros-cons-and-secure-platform-path.md`, `docs/18-vendor-security-advisories-and-cve-tracking.md`, `docs/19-vendor-security-fix-policies-and-slas.md`, `docs/20-daily-vulnerability-monitoring-and-automation.md`, and `docs/14-post-quantum-cryptography-pqc.md` for PQC/CNSA 2.0/OpenSSL 3.5+ updates)
+- All guides under `docs/00-*.md` through `docs/23-*.md` (especially `docs/12-references-and-learning-resources.md`, `docs/13-k8s-distros-and-cloud-fips-matrix.md`, `docs/17-vendor-pros-cons-and-secure-platform-path.md`, `docs/18-vendor-security-advisories-and-cve-tracking.md`, `docs/19-vendor-security-fix-policies-and-slas.md`, `docs/20-daily-vulnerability-monitoring-and-automation.md`, `docs/21-tier-by-tier-platform-playbook.md`, `docs/22-operate-recover-and-respond.md`, `docs/23-ransomware-protection-and-recovery.md`, and `docs/14-post-quantum-cryptography-pqc.md` for PQC/CNSA 2.0/OpenSSL 3.5+ updates)
 - `tools/fips-inspector/` (Go version in `go.mod`, FIPS module version, approved TLS 1.2/1.3 cipher checks) and `tools/scripts/*.sh`
 - `labs/01-*` through `labs/08-*` (base image tags, Kubernetes API versions, Kind/kubeadm flags, Falco/Tetragon policies, AI manifests, `Dockerfile` versions)
 - `.github/workflows/ci.yml` (Action versions, Go version, Trivy/Gitleaks gates)

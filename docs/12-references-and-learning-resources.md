@@ -37,6 +37,13 @@ A hand-picked directory of the best **official portals, engineering guides, talk
 - **Vendor Security Advisories & CVE Feeds**: [`docs/18-vendor-security-advisories-and-cve-tracking.md`](18-vendor-security-advisories-and-cve-tracking.md)
 - **Vendor Security Fix Policies & SLAs**: [`docs/19-vendor-security-fix-policies-and-slas.md`](19-vendor-security-fix-policies-and-slas.md)
 - **Daily Vulnerability Monitoring & Automation**: [`docs/20-daily-vulnerability-monitoring-and-automation.md`](20-daily-vulnerability-monitoring-and-automation.md)
+- **Operate, Recover & Respond**: [`docs/22-operate-recover-and-respond.md`](22-operate-recover-and-respond.md)
+- **Ransomware Protection & Recovery**: [`docs/23-ransomware-protection-and-recovery.md`](23-ransomware-protection-and-recovery.md)
+- **CISA #StopRansomware Guide**: [https://www.cisa.gov/stopransomware/ransomware-guide](https://www.cisa.gov/stopransomware/ransomware-guide)
+- **NIST IR 8374 Rev. 1 (Ransomware Risk Management)**: [https://csrc.nist.gov/pubs/ir/8374/r1/final](https://csrc.nist.gov/pubs/ir/8374/r1/final)
+- **NIST SP 800-61 Incident Response & SP 800-34 Contingency Planning**: [https://csrc.nist.gov/pubs/sp/800/61/r3/final](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · [https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final)
+- **Kubernetes etcd disaster recovery**: [https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/#backing-up-an-etcd-cluster](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/#backing-up-an-etcd-cluster)
+- **Velero backup & restore**: [https://velero.io/docs/](https://velero.io/docs/)
 - **Offensive Validation & AI Pentesting Tools**: [OpenHack](https://github.com/openhackai/OpenHack) · [ARTEX](https://github.com/BaaRai/ARTEX) · [Nuclei](https://github.com/projectdiscovery/nuclei) · [OWASP ZAP](https://www.zaproxy.org/docs/) · [Stratus Red Team](https://stratus-red-team.cloud/) · [Peirates](https://github.com/inguardians/peirates) · [NVIDIA `garak`](https://github.com/NVIDIA/garak) · [Microsoft `PyRIT`](https://github.com/Azure/PyRIT)
 
 ### Global Certifications & Privacy Regulations

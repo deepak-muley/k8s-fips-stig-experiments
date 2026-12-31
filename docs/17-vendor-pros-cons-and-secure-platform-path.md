@@ -259,7 +259,7 @@ flowchart LR
 5. **Close the gaps.** Add identity, default-deny networking, mTLS, signed supply chain, external secrets, runtime detection, and off-cluster logging. *Done when:* each gap is fixed or formally accepted.
 6. **Onboard applications.** Provide hardened templates and pipelines, and move policies from audit to enforce. *Done when:* production workloads run under enforcement with tracked exceptions.
 7. **Validate and authorize.** Run independent scans and [offensive validation](16-offensive-testing-and-ai-pentesting.md), then assemble evidence. *Done when:* the assessor or authorizing official accepts the package.
-8. **Operate continuously.** Monitor drift, meet patch SLAs, rehearse incident response and recovery, and reassess the vendor yearly.
+8. **Operate continuously.** Monitor drift, meet patch SLAs, rehearse incident response and recovery ([`docs/22`](22-operate-recover-and-respond.md)), and reassess the vendor yearly.
 
 ### Questions to ask every vendor
 

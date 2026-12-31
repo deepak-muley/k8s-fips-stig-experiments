@@ -230,16 +230,18 @@ A Kubernetes platform is only as strong as its weakest layer. Hardening pods whi
 
 ---
 
-## Layer 9: Observability, Audit & Continuous Compliance (ConMon)
+## Layer 9: Observability, Audit, Recovery & Continuous Compliance (ConMon)
 
-- **Standards**: **FedRAMP ConMon**, **NIST SP 800-53 (`AU`, `CA`, `IR`, `SI`)**, **SOC 2**, **ISO 27001**, **PCI-DSS Req 10**, **GDPR Art. 33 (72h)**, **EU DORA/CRA/NIS2 (24h)**.
+- **Standards**: **FedRAMP ConMon**, **NIST SP 800-53 (`AU`, `CA`, `CP`, `IR`, `SI`)**, **NIST SP 800-61**, **SOC 2**, **ISO 27001**, **PCI-DSS Req 10**, **GDPR Art. 33 (72h)**, **EU DORA/CRA/NIS2 (24h)**.
 - **What to do**:
   - Ship Kubernetes audit logs, `auditd` OS logs, runtime alerts (Falco/Tetragon), and ingress/app logs off-cluster in real time (Fluent Bit / OpenTelemetry Collector) to a write-once/tamper-evident SIEM (Splunk, Elastic, Wazuh, Cloud SIEM).
   - Enforce retention policies aligned to regulation (e.g., 90 days hot / 1–7 years cold archive for FedRAMP/PCI/HIPAA/CRS) while avoiding logging raw PII/secrets.
   - Deploy continuous in-cluster compliance operators (**Trivy Operator**, **Kubescape Operator**, scheduled **kube-bench** CronJobs) feeding dashboards and alerting on configuration drift.
   - Automate compliance evidence as **OSCAL** (via **Lula**) or **MITRE SAF / CINC Auditor** checklists to streamline ATO / SOC 2 / ISO 27001 audits.
+  - Schedule encrypted **etcd snapshots** and PV backups, keep an immutable copy, and restore on a schedule. Write an IR runbook and a break-glass path. Full operating procedure: [`docs/22-operate-recover-and-respond.md`](22-operate-recover-and-respond.md).
 - **How to verify**:
   ```bash
   kubectl get vulnerabilityreports,configauditreports -A   # When Trivy Operator is installed
   bash tools/scripts/check-k8s-compliance.sh
+  velero backup get                                        # When Velero is installed
   ```

@@ -47,9 +47,10 @@ stat -c "%a %U:%G" /run/containerd/containerd.sock
 
 - [ ] `[P0]` Disable anonymous auth (`--anonymous-auth=false`), disable profiling (`--profiling=false`), and restrict API server exposure (private endpoint or strict firewall allowlist).
 - [ ] `[P0]` Enable Kubernetes Audit Logging (`--audit-policy-file`, `--audit-log-maxage=30`) and ship logs off-cluster.
-- [ ] `[P0]` Enforce RBAC least privilege; audit and remove unnecessary `cluster-admin`, wildcard (`*`) rules, and privilege-escalation verbs (`impersonate`, `bind`, `escalate`, `pods/exec`, `nodes/proxy`, `webhooks`, `CSR approval`).
+- [ ] `[P0]` Enforce RBAC least privilege; audit and remove unnecessary `cluster-admin`, wildcard (`*`) rules, and privilege-escalation verbs (`impersonate`, `bind`, `escalate`, `pods/exec`, `nodes/proxy`, `webhooks`, `CSR approval`). Connect humans through OIDC + MFA and keep the emergency kubeconfig as sealed break-glass only ([`docs/22-operate-recover-and-respond.md`](docs/22-operate-recover-and-respond.md)).
 - [ ] `[P0]` Close API server bypass paths (firewall `etcd` `2379` strictly to API server, disable kubelet anonymous auth/`10255`, lock down `/etc/kubernetes/manifests` & CRI socket).
-- [ ] `[P1]` Enable `etcd` encryption at rest (`--encryption-provider-config`) using `aescbc`/`aesgcm` or **KMS v2** backed by an external KMS/HSM.
+- [ ] `[P0]` Schedule encrypted `etcd` snapshots stored off-cluster, and record RTO/RPO ([`docs/22-operate-recover-and-respond.md`](docs/22-operate-recover-and-respond.md)).
+- [ ] `[P1]` Enable `etcd` encryption at rest (`--encryption-provider-config`) using `aescbc`/`aesgcm` or **KMS v2** backed by an external KMS/HSM. Rotate KMS keys and document API-server behavior if KMS is unreachable.
 - [ ] `[P1]` Enforce `NodeRestriction` and `AlwaysPullImages` (for multi-tenant clusters) admission plugins.
 - [ ] `[P1]` Enforce TLS 1.2/1.3 minimum (`--tls-min-version=VersionTLS12`) and FIPS/NIST SP 800-52 Rev 2 approved cipher suites on API server, controller-manager, scheduler, and `etcd`.
 - [ ] `[P1]` Restrict static pod manifest & PKI file permissions (`0600`/`0644 root:root` on `/etc/kubernetes/manifests/*` and `/etc/kubernetes/pki/*.key`).
@@ -79,10 +80,10 @@ kube-bench run --targets node
 
 ## Layer 5: Networking, Ingress & Service Mesh
 
-- [ ] `[P0]` Apply default-deny ingress & egress `NetworkPolicy` to every application namespace, then explicitly allow DNS and required service flows.
+- [ ] `[P0]` Apply default-deny ingress & egress `NetworkPolicy` to every application namespace, then explicitly allow DNS and required service flows. If the cluster is dual-stack, write the same policies for IPv6.
 - [ ] `[P0]` Enforce TLS 1.2/1.3 with automated certificate rotation (`cert-manager`) on all Ingress/Gateway endpoints.
 - [ ] `[P1]` Enable transparent node-to-node encryption in your CNI (Cilium WireGuard/IPSec or Calico WireGuard/IPSec).
-- [ ] `[P1]` Restrict egress traffic to external internet / cloud metadata service (`169.254.169.254`).
+- [ ] `[P1]` Restrict egress traffic to external internet / cloud metadata service (`169.254.169.254`). Send required internet traffic through an egress gateway or FQDN allowlist.
 - [ ] `[P2]` Implement NIST SP 800-207 Zero Trust mTLS & cryptographic workload identity (SPIFFE/SPIRE + FIPS-compiled Istio or Cilium mTLS) and IPSec FIPS mode for node-to-node traffic.
 
 **Verify:**
@@ -96,7 +97,7 @@ kubectl get networkpolicies --all-namespaces
 ## Layer 6: Admission Control, Policy & Runtime Security
 
 - [ ] `[P0]` Label all workload namespaces with Pod Security Admission (`pod-security.kubernetes.io/enforce: restricted`, `warn: restricted`, `audit: restricted`).
-- [ ] `[P1]` Enforce Policy-as-Code using native K8s CEL `ValidatingAdmissionPolicy`, **Kyverno**, or **OPA Gatekeeper** (block `:latest`, block `hostPath`/`hostNetwork`/`privileged`, require resource limits, enforce approved registries).
+- [ ] `[P1]` Enforce Policy-as-Code using native K8s CEL `ValidatingAdmissionPolicy`, **Kyverno**, or **OPA Gatekeeper** (block `:latest`, block `hostPath`/`hostNetwork`/`privileged`, require resource limits, enforce approved registries). Set webhook `failurePolicy: Fail` and run at least two webhook replicas.
 - [ ] `[P1]` Deploy runtime threat detection (**Falco** or **Tetragon**) mapped to MITRE ATT&CK and forward alerts to SIEM.
 - [ ] `[P2]` Enforce admission-time cryptographic image signature verification (Kyverno + Cosign/Notary v2) and eBPF runtime blocking policies (Tetragon).
 
@@ -129,7 +130,9 @@ bash tools/scripts/check-supply-chain.sh <image-ref>
 - [ ] `[P0]` Set hardened `securityContext` on every container: `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: ["ALL"]`, `seccompProfile.type: RuntimeDefault`.
 - [ ] `[P0]` Set `automountServiceAccountToken: false` on pods that do not call the Kubernetes API, remove legacy static SA token Secrets, and use bound short-lived projected tokens (`TokenRequest`).
 - [ ] `[P0]` Never bake secrets into images, Git, or plain ConfigMaps; mount Secrets as read-only `tmpfs` volumes (not env vars), and set CPU/memory `requests`, `limits`, and per-namespace `ResourceQuota`/`LimitRange`.
-- [ ] `[P1]` Manage secrets via external secret manager (Vault / OpenBao / Cloud KMS + External Secrets Operator) with short-lived dynamic credentials.
+- [ ] `[P1]` Manage secrets via external secret manager (Vault / OpenBao / Cloud KMS + External Secrets Operator) with short-lived dynamic credentials. Federate pods to cloud IAM (IRSA, EKS Pod Identity, Azure/GKE Workload Identity) instead of static cloud keys.
+- [ ] `[P1]` Encrypt PersistentVolumes, restrict CSI snapshot RBAC, and back up volume data with Velero or the CSI snapshot path ([`docs/22-operate-recover-and-respond.md`](docs/22-operate-recover-and-respond.md)).
+- [ ] `[P1]` Restrict `pods/ephemeralcontainers` and `kubectl debug` in production.
 - [ ] `[P2]` Compile/run applications with FIPS 140-3 crypto modules (Go `GOFIPS140=v1.0.0` + `GODEBUG=fips140=only`, OpenSSL 3 FIPS provider, Java BCFIPS) and design data stores for GDPR/CRS retention, pseudonymization, and Right to Erasure.
 
 **Verify:**
@@ -140,12 +143,17 @@ GODEBUG=fips140=only ./bin/fips-inspector-fips runtime
 
 ---
 
-## Layer 9: Observability, Audit & Continuous Compliance (ConMon)
+## Layer 9: Observability, Audit, Recovery & Continuous Compliance (ConMon)
 
 - [ ] `[P0]` Centralize K8s audit logs, control-plane logs, and workload logs in an off-cluster tamper-evident store.
+- [ ] `[P0]` Store cluster config, RBAC, and policies in Git; production changes go through review. Name an incident commander and a break-glass path ([`docs/22-operate-recover-and-respond.md`](docs/22-operate-recover-and-respond.md)).
 - [ ] `[P1]` Run continuous in-cluster compliance & CVE scanning (`trivy-operator`, `kubescape` operator, scheduled `kube-bench`). See [`docs/20-daily-vulnerability-monitoring-and-automation.md`](docs/20-daily-vulnerability-monitoring-and-automation.md) for daily sources and automation.
-- [ ] `[P1]` Define incident response SLAs (72h GDPR breach notification, 24h EU CRA/NIS2/DORA reporting, FedRAMP ConMon monthly scans).
+- [ ] `[P1]` Define incident response SLAs (72h GDPR breach notification, 24h EU CRA/NIS2/DORA reporting, FedRAMP ConMon monthly scans) and keep a written IR runbook: contain, preserve evidence, rotate credentials, rebuild from golden images, notify.
+- [ ] `[P1]` Back up PersistentVolumes, keep an immutable copy, and restore etcd + a sample volume at least quarterly. Keep backup delete rights on a separate MFA identity ([`docs/23-ransomware-protection-and-recovery.md`](docs/23-ransomware-protection-and-recovery.md)).
+- [ ] `[P1]` Alert on mass namespace/PVC/snapshot deletes, backup-bucket policy changes, and KMS key disable/deletion. After ransomware, rebuild on clean nodes and restore only from verified pre-compromise backups.
+- [ ] `[P1]` Require just-in-time cluster-admin, session recording for `exec`, and quarterly RBAC recertification. Harden the management cluster to the same bar as workload clusters.
 - [ ] `[P2]` Automate evidence collection as OSCAL / MITRE SAF checklists (Lula, CINC Auditor) and run periodic MITRE ATT&CK purple-team / offensive validation exercises (Stratus Red Team, Nuclei, OWASP ZAP, or scoped AI pentesting like OpenHack/ARTEX using an in-boundary LLM endpoint for regulated systems).
+- [ ] `[P2]` Keep backups, restore-drill evidence, IR records, and the SIEM inside the authorization boundary, with immutable or air-gapped copies.
 
 ---
 
@@ -180,5 +188,7 @@ make test-pqc
 - New to the standards? Start with [`docs/00-standards-landscape.md`](docs/00-standards-landscape.md) and [`docs/08-certifications-and-regulations.md`](docs/08-certifications-and-regulations.md).
 - Choosing a platform? See what vendors cover in [`docs/13-k8s-distros-and-cloud-fips-matrix.md`](docs/13-k8s-distros-and-cloud-fips-matrix.md) and compare pros, cons, and paths in [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](docs/17-vendor-pros-cons-and-secure-platform-path.md).
 - Tracking a CVE? Find each vendor's advisories and fixed releases in [`docs/18-vendor-security-advisories-and-cve-tracking.md`](docs/18-vendor-security-advisories-and-cve-tracking.md) and compare fix policies and SLAs in [`docs/19-vendor-security-fix-policies-and-slas.md`](docs/19-vendor-security-fix-policies-and-slas.md).
-- Want to execute step-by-step? Follow [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](docs/09-security-roadmap-quick-wins-vs-long-term.md) and [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md).
+- Want to execute step-by-step? Follow [`docs/09-security-roadmap-quick-wins-vs-long-term.md`](docs/09-security-roadmap-quick-wins-vs-long-term.md), [`docs/21-tier-by-tier-platform-playbook.md`](docs/21-tier-by-tier-platform-playbook.md), and [`docs/10-essential-tools-toolkit.md`](docs/10-essential-tools-toolkit.md).
+- Need day-two operations? See [`docs/22-operate-recover-and-respond.md`](docs/22-operate-recover-and-respond.md) for backups, incident response, privileged access, GitOps, and management-cluster security.
+- Preparing for ransomware? See [`docs/23-ransomware-protection-and-recovery.md`](docs/23-ransomware-protection-and-recovery.md) for before/after protection and recovery.
 - Want hands-on proof right now? Run `make doctor && make test-fips-runtime && make scan-manifests`.

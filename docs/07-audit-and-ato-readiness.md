@@ -96,8 +96,8 @@ Every FISMA, FedRAMP, and DoD system follows the 7-step RMF lifecycle:
 | **`AU-2` / `AU-6` / `AU-9`** | Comprehensive audit logging & tamper protection | K8s `AuditPolicy` + OS `auditd` + Falco shipped off-cluster to immutable SIEM inside the boundary (90d online / 1yr+ archive) |
 | **`CM-6` / `CM-7` / `CM-8`** | Hardened config, least functionality & inventory | Immutable STIG/CIS golden nodes, Distroless/Iron Bank images, PSA `restricted`, Kyverno/CEL policies, automated asset inventory |
 | **`RA-5` / `SI-2`** | Vulnerability scanning & timely flaw remediation | CI + runtime `trivy` + OS OpenSCAP scans meeting 30/90/180-day (and 14-day KEV) SLAs via immutable node/image rebuilds |
-| **`IR-4` / `IR-6`** | Incident handling & federal reporting | Falco/Tetragon SIEM alerts + documented runbook meeting **US-CERT / CISA** incident reporting timelines (1 hour for major incidents!) |
-| **`CP-9` / `CP-10`** | System backups & recovery testing | Encrypted `etcd` snapshots + Velero/CSI backups stored in separate GovCloud region, tested annually (`CP-4`) |
+| **`IR-4` / `IR-6`** | Incident handling & federal reporting | Falco/Tetragon SIEM alerts + documented runbook meeting **US-CERT / CISA** incident reporting timelines (1 hour for major incidents!). Operating procedure: [`docs/22`](22-operate-recover-and-respond.md) |
+| **`CP-9` / `CP-10`** | System backups & recovery testing | Encrypted `etcd` snapshots + Velero/CSI backups stored in separate GovCloud region, tested annually (`CP-4`). Restore drills and immutable copies: [`docs/22`](22-operate-recover-and-respond.md). Ransomware rebuild path: [`docs/23`](23-ransomware-protection-and-recovery.md) |
 
 ---
 

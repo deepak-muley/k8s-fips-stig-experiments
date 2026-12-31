@@ -29,6 +29,8 @@ flowchart LR
    - Turn on `--audit-policy-file` and forward audit logs off-cluster so forensic evidence exists before an incident happens.
 5. **Apply Default-Deny `NetworkPolicy` Starting with Sensitive Namespaces**
    - Enforce default-deny ingress + explicit allow rules (DNS + required services) and block cloud metadata IP `169.254.169.254`.
+6. **Make Recovery and Break-Glass Real on Day One**
+   - Schedule encrypted etcd snapshots off-cluster, store cluster config in Git, connect `kubectl` through OIDC + MFA, and name an incident commander ([`docs/22`](22-operate-recover-and-respond.md)).
 
 ### Application Team Quick Wins
 1. **Harden Pod & Container `securityContext`**
@@ -63,6 +65,8 @@ flowchart LR
    - Deploy **HashiCorp Vault / OpenBao** + **External Secrets Operator (ESO)** and **`cert-manager`** for short-lived automated TLS rotation.
 7. **Transparent Node-to-Node CNI Encryption**
    - Enable Cilium or Calico transparent encryption (use **IPSec AES-GCM** if targeting FIPS).
+8. **Backups, IR Runbooks & Privileged-Access Operations**
+   - Back up PVs, restore etcd + a sample volume quarterly, publish an IR runbook, require JIT cluster-admin, and harden the management cluster ([`docs/22`](22-operate-recover-and-respond.md)). Keep an immutable backup copy and a ransomware rebuild path ([`docs/23`](23-ransomware-protection-and-recovery.md)).
 
 ### Application Team Goals
 1. **Sign All Images & Attach SBOMs in CI/CD**
@@ -91,6 +95,8 @@ flowchart LR
    - Isolate high-risk/untrusted or code-executing AI agent workloads in **gVisor / Kata Containers**; deploy **Confidential GPUs / Confidential VMs** (AMD SEV-SNP, Intel TDX, NVIDIA Confidential Computing) for sensitive AI models/data.
 5. **Continuous Compliance & cATO Automation**
    - Generate **OSCAL** compliance artifacts automatically (**Lula**, **CINC Auditor / MITRE SAF**), maintain automated POA&M tracking, and run quarterly **MITRE ATT&CK / ATLAS** red-team and **DORA** chaos/resilience exercises.
+6. **In-Boundary Recovery & Incident Evidence**
+   - Keep immutable or air-gapped backups, restore-drill evidence, and IR records inside the authorization boundary ([`docs/22`](22-operate-recover-and-respond.md)).
 
 ### Application Team Goals
 1. **Application-Level FIPS 140-3 Enforcement**
@@ -108,6 +114,8 @@ flowchart LR
 | Hardened `securityContext` + `automountSA: false` + Distroless | Phase 1 (Days 1–14) | Low | Very High | App Teams |
 | PSA (`warn` -> `enforce: restricted`) & RBAC cleanup | Phase 1 (Days 1–14) | Low | Very High | Platform |
 | Audit logging + Default-deny `NetworkPolicy` | Phase 1 (Days 7–14) | Low–Med | High | Platform |
+| etcd snapshots + GitOps + OIDC/MFA + named IR owner | Phase 1 (Days 7–14) | Low | High | Platform |
+| PV backups, restore drills, JIT admin, IR runbook | Phase 2 (Weeks 4–12) | Medium | Very High | Platform |
 | `etcd` KMS v2 + Kyverno/CEL + Cosign + External Secrets | Phase 2 (Weeks 3–8) | Medium | Very High | Platform + App |
 | Immutable STIG/CIS Golden OS + Falco/Tetragon + SIEM | Phase 2 (Weeks 4–12) | Med–High | Very High | Platform |
 | End-to-End FIPS 140-3 (OS + K8s + Mesh + Apps) | Phase 3 (Months 3–6) | High | High (Federal Req) | Platform + App |

@@ -17,7 +17,7 @@
 | **Discovery** | `T1613` Container & Resource Discovery, `T1046` Network Service Discovery | Attackers running `kubectl get secrets -A`, scanning pod CIDR, querying CoreDNS | Least-privilege RBAC, default-deny `NetworkPolicy`, distroless images (no `curl`/`nmap`/`sh`) | Falco/Tetragon unexpected network scan or binary execution alerts |
 | **Lateral Movement** | `T1021` Remote Services, Pod-to-Pod East-West pivoting, Compromised Node pivoting via kubelet | Flat pod network (no NetworkPolicies), shared node credentials, permissive service mesh | Default-deny `NetworkPolicy`, `NodeRestriction` admission plugin, Zero Trust mTLS (SPIFFE/SPIRE) | Cilium Hubble / Istio flow logs showing denied/anomalous east-west traffic |
 | **Collection & Exfiltration** | `T1041` Exfiltration Over C2, Dumping `etcd` or database backups | Unrestricted pod egress to the public internet | Egress `NetworkPolicy` / egress gateway allowlists, DLP | DNS anomaly detection, egress gateway logs |
-| **Impact** | `T1496` Resource Hijacking (Cryptojacking), `T1485` Data Destruction | Missing `ResourceQuota` / `LimitRange`, writable PVs without immutable backups | `ResourceQuota` + `LimitRange`, immutable air-gapped backups, signed images only | CPU/GPU anomaly alerts, Falco crypto-mining pool domain detection |
+| **Impact** | `T1496` Resource Hijacking (Cryptojacking), `T1485` Data Destruction | Missing `ResourceQuota` / `LimitRange`, writable PVs without immutable backups | `ResourceQuota` + `LimitRange`, immutable air-gapped backups, signed images only ([`docs/23`](23-ransomware-protection-and-recovery.md)) | CPU/GPU anomaly alerts, Falco crypto-mining pool domain detection, mass PVC/namespace delete alerts |
 
 ---
 
