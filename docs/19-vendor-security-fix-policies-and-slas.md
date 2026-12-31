@@ -181,3 +181,5 @@ Your exposure is the vendor's time to ship a fix **plus** your time to deploy it
 2. Prepare mitigations you control, such as admission policies, network policies, and disabling features, for when no fix exists.
 3. Use vendor VEX data to dismiss false positives, and record time-limited exceptions for the rest.
 4. Measure actual vendor performance by comparing disclosure dates with fix dates for a sample of CVEs.
+
+To automate detection and tracking against these targets, see [`docs/20-daily-vulnerability-monitoring-and-automation.md`](20-daily-vulnerability-monitoring-and-automation.md).

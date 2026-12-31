@@ -131,6 +131,10 @@ You do not need to build security controls from scratch. This guide curates the 
 
 ---
 
+For daily CVE monitoring, SBOM tracking, and automated updates (Dependency-Track, DefectDojo, OSV-Scanner, Renovate), see [`docs/20-daily-vulnerability-monitoring-and-automation.md`](20-daily-vulnerability-monitoring-and-automation.md).
+
+---
+
 ## Your "First 6 Tools" Cheat Sheet
 
 If you only learn **six tools this week** to get 80% of the way there fast:

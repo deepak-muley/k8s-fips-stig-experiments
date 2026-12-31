@@ -37,7 +37,7 @@ flowchart TB
 | Directory / File | What's Inside |
 | :--- | :--- |
 | [`CHECKLIST.md`](CHECKLIST.md) | **TL;DR operational checklist** across all 10 layers + AI workloads (`P0` Quick Wins -> `P2` Federal) |
-| [`docs/`](docs/) | **20 deep-dive guides** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), offensive/AI pentesting, cloud/distro matrix, vendor pros/cons, security advisories and fix SLAs, roadmap, tools & references |
+| [`docs/`](docs/) | **21 deep-dive guides** covering every standard, certification, regulation, official K8s security concepts, AI security, Post-Quantum Crypto (PQC), offensive/AI pentesting, cloud/distro matrix, vendor pros/cons, security advisories, fix SLAs and daily CVE monitoring, roadmap, tools & references |
 | [`tools/fips-inspector/`](tools/fips-inspector/) | Custom **Go 1.24 CLI** to inspect live FIPS runtime enforcement, Go binaries (`GOFIPS140`/`BoringCrypto`), and TLS endpoints |
 | [`tools/scripts/`](tools/scripts/) | Ready-to-run audit scripts for OS FIPS/STIG, cluster compliance (`kube-bench`/`kubescape`/`kubectl`), and supply chain |
 | [`labs/`](labs/) | **8 hands-on labs**: Go/OpenSSL FIPS, hardened Kind cluster, PSA/CEL/Kyverno, Zero Trust NetworkPolicies, SBOM/Cosign, MITRE ATT&CK, Falco/Tetragon runtime, and AI/ML security |
@@ -70,6 +70,7 @@ flowchart TB
 18. [`docs/17-vendor-pros-cons-and-secure-platform-path.md`](docs/17-vendor-pros-cons-and-secure-platform-path.md) — Pros and cons of using a vendor and of each platform, plus the general path to a maximally secure Kubernetes platform for adopters and builders
 19. [`docs/18-vendor-security-advisories-and-cve-tracking.md`](docs/18-vendor-security-advisories-and-cve-tracking.md) — Public security advisory, CVE fix, and incident pages for every vendor, with how to find the release that fixes a CVE
 20. [`docs/19-vendor-security-fix-policies-and-slas.md`](docs/19-vendor-security-fix-policies-and-slas.md) — How each vendor prioritizes security fixes, the role of CVSS, and typical remediation SLAs
+21. [`docs/20-daily-vulnerability-monitoring-and-automation.md`](docs/20-daily-vulnerability-monitoring-and-automation.md) — Daily sources for platform and application vulnerabilities, and the tools to automate monitoring across Kubernetes platforms
 
 ---
 

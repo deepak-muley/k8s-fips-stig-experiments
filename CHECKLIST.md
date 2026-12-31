@@ -143,7 +143,7 @@ GODEBUG=fips140=only ./bin/fips-inspector-fips runtime
 ## Layer 9: Observability, Audit & Continuous Compliance (ConMon)
 
 - [ ] `[P0]` Centralize K8s audit logs, control-plane logs, and workload logs in an off-cluster tamper-evident store.
-- [ ] `[P1]` Run continuous in-cluster compliance & CVE scanning (`trivy-operator`, `kubescape` operator, scheduled `kube-bench`).
+- [ ] `[P1]` Run continuous in-cluster compliance & CVE scanning (`trivy-operator`, `kubescape` operator, scheduled `kube-bench`). See [`docs/20-daily-vulnerability-monitoring-and-automation.md`](docs/20-daily-vulnerability-monitoring-and-automation.md) for daily sources and automation.
 - [ ] `[P1]` Define incident response SLAs (72h GDPR breach notification, 24h EU CRA/NIS2/DORA reporting, FedRAMP ConMon monthly scans).
 - [ ] `[P2]` Automate evidence collection as OSCAL / MITRE SAF checklists (Lula, CINC Auditor) and run periodic MITRE ATT&CK purple-team / offensive validation exercises (Stratus Red Team, Nuclei, OWASP ZAP, or scoped AI pentesting like OpenHack/ARTEX using an in-boundary LLM endpoint for regulated systems).
 
